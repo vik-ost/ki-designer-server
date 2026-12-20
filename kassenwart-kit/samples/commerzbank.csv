@@ -1,0 +1,14 @@
+Buchungstag;Wertstellung;Umsatzart;Buchungstext;Betrag;Währung;Auftraggeberkonto;Bankleitzahl Auftraggeberkonto;IBAN Auftraggeberkonto;Kategorie
+20.12.2025;20.12.2025;Gutschrift;Hans Alt Spende 2025 End-to-End-Ref.: NOTPROVIDED;30,00;EUR;;;DE02100100100006820101;
+01.12.2026;01.12.2026;Gutschrift;Erika Mustermann Spende Jugendarbeit End-to-End-Ref.: NOTPROVIDED;50,00;EUR;;;DE89370400440532013000;
+11.11.2026;11.11.2026;Gutschrift;Jürgen Weiß Weihnachtsspende End-to-End-Ref.: NOTPROVIDED;100,00;EUR;;;DE91100000000123456789;
+30.09.2026;30.09.2026;Gutschrift;Sparkasse Musterstadt Zinsen 3. Quartal End-to-End-Ref.: NOTPROVIDED;0,42;EUR;;;;
+04.07.2026;04.07.2026;Gutschrift;Familie Özdemir Spende End-to-End-Ref.: NOTPROVIDED;25,00;EUR;;;DE68210501700012345678;
+01.06.2026;01.06.2026;Gutschrift;Jürgen Weiß Spende fuer neue Tore End-to-End-Ref.: NOTPROVIDED;1.234,56;EUR;;;DE91100000000123456789;
+15.05.2026;15.05.2026;Gutschrift;MUSTERMANN, ERIKA Spende Jugendarbeit End-to-End-Ref.: NOTPROVIDED;50,00;EUR;;;DE89370400440532013000;
+10.04.2026;10.04.2026;Lastschrift;Sportartikel Müller Rechnung 4711 Trikots End-to-End-Ref.: NOTPROVIDED;-389,90;EUR;;;DE44500105175407324931;
+02.04.2026;02.04.2026;Gutschrift;Bäckerei Groß GmbH Spende Sommerfest End-to-End-Ref.: NOTPROVIDED;250,00;EUR;;;DE27100777770209299700;
+20.03.2026;20.03.2026;Gutschrift;Stadtkasse Musterstadt Zuschuss Vereinsförderung 2026 End-to-End-Ref.: NOTPROVIDED;400,00;EUR;;;DE12500105170648489890;
+15.03.2026;15.03.2026;Gutschrift;Erika Mustermann Spende Jugendarbeit End-to-End-Ref.: NOTPROVIDED;50,00;EUR;;;DE89370400440532013000;
+03.02.2026;03.02.2026;Gutschrift;Max Mustermann Mitgliedsbeitrag 2026 End-to-End-Ref.: NOTPROVIDED;60,00;EUR;;;DE75512108001245126199;
+15.01.2026;15.01.2026;Gutschrift;Erika Mustermann Spende Jugendarbeit End-to-End-Ref.: NOTPROVIDED;50,00;EUR;;;DE89370400440532013000;

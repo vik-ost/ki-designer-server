@@ -1,0 +1,14 @@
+Bezeichnung Auftragskonto;IBAN Auftragskonto;BIC Auftragskonto;Bankname Auftragskonto;Buchungstag;Valutadatum;Name Zahlungsbeteiligter;IBAN Zahlungsbeteiligter;BIC (SWIFT-Code) Zahlungsbeteiligter;Buchungstext;Verwendungszweck;Betrag;Waehrung;Saldo nach Buchung;Bemerkung;Kategorie;Steuerrelevant;Glaeubiger ID;Mandatsreferenz
+Vereinskonto;DE02120300000000202051;GENODEF1XXX;Volksbank Musterstadt eG;15.01.2026;15.01.2026;Erika Mustermann;DE89370400440532013000;;Gutschrift;Spende Jugendarbeit;50,00;EUR;1.050,00;;;;;
+Vereinskonto;DE02120300000000202051;GENODEF1XXX;Volksbank Musterstadt eG;03.02.2026;03.02.2026;Max Mustermann;DE75512108001245126199;;Gutschrift;Mitgliedsbeitrag 2026;60,00;EUR;1.110,00;;;;;
+Vereinskonto;DE02120300000000202051;GENODEF1XXX;Volksbank Musterstadt eG;15.03.2026;15.03.2026;Erika Mustermann;DE89370400440532013000;;Gutschrift;Spende Jugendarbeit;50,00;EUR;1.160,00;;;;;
+Vereinskonto;DE02120300000000202051;GENODEF1XXX;Volksbank Musterstadt eG;20.03.2026;20.03.2026;Stadtkasse Musterstadt;DE12500105170648489890;;Gutschrift;Zuschuss Vereinsförderung 2026;400,00;EUR;1.560,00;;;;;
+Vereinskonto;DE02120300000000202051;GENODEF1XXX;Volksbank Musterstadt eG;02.04.2026;02.04.2026;Bäckerei Groß GmbH;DE27100777770209299700;;Gutschrift;Spende Sommerfest;250,00;EUR;1.810,00;;;;;
+Vereinskonto;DE02120300000000202051;GENODEF1XXX;Volksbank Musterstadt eG;10.04.2026;10.04.2026;Sportartikel Müller;DE44500105175407324931;;Lastschrift;Rechnung 4711 Trikots;-389,90;EUR;1.420,10;;;;;
+Vereinskonto;DE02120300000000202051;GENODEF1XXX;Volksbank Musterstadt eG;15.05.2026;15.05.2026;MUSTERMANN, ERIKA;DE89370400440532013000;;Gutschrift;Spende Jugendarbeit;50,00;EUR;1.470,10;;;;;
+Vereinskonto;DE02120300000000202051;GENODEF1XXX;Volksbank Musterstadt eG;01.06.2026;01.06.2026;Jürgen Weiß;DE91100000000123456789;;Gutschrift;Spende fuer neue Tore;1.234,56;EUR;2.704,66;;;;;
+Vereinskonto;DE02120300000000202051;GENODEF1XXX;Volksbank Musterstadt eG;04.07.2026;04.07.2026;Familie Özdemir;DE68210501700012345678;;Gutschrift;Spende;25,00;EUR;2.729,66;;;;;
+Vereinskonto;DE02120300000000202051;GENODEF1XXX;Volksbank Musterstadt eG;30.09.2026;30.09.2026;Sparkasse Musterstadt;;;Gutschrift;Zinsen 3. Quartal;0,42;EUR;2.730,08;;;;;
+Vereinskonto;DE02120300000000202051;GENODEF1XXX;Volksbank Musterstadt eG;11.11.2026;11.11.2026;Jürgen Weiß;DE91100000000123456789;;Gutschrift;Weihnachtsspende;100,00;EUR;2.830,08;;;;;
+Vereinskonto;DE02120300000000202051;GENODEF1XXX;Volksbank Musterstadt eG;01.12.2026;01.12.2026;Erika Mustermann;DE89370400440532013000;;Gutschrift;Spende Jugendarbeit;50,00;EUR;2.880,08;;;;;
+Vereinskonto;DE02120300000000202051;GENODEF1XXX;Volksbank Musterstadt eG;20.12.2025;20.12.2025;Hans Alt;DE02100100100006820101;;Gutschrift;Spende 2025;30,00;EUR;2.910,08;;;;;

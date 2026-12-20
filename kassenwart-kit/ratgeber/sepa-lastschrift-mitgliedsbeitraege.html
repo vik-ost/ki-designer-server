@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEPA-Lastschrift für Mitgliedsbeiträge im Verein – pain.008.001.08 erstellen</title>
+<meta name="description" content="Mitgliedsbeiträge per SEPA-Sammellastschrift einziehen: Voraussetzungen, neues Format pain.008.001.08, Schritt-für-Schritt-Anleitung und typische Fehler.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="topbar"><a href="../index.html" class="brand">Kassenwart-Kit</a><a class="btn primary small" href="../index.html">Tool starten</a></header>
+<main class="wrap article">
+<p class="small muted">Ratgeber (Beta)</p>
+<h1>Mitgliedsbeiträge per SEPA-Lastschrift einziehen – mit dem neuen Format pain.008.001.08</h1>
+<p>Fast die Hälfte der Einnahmen deutscher Vereine sind Mitgliedsbeiträge. Viele Kassenwarte ziehen sie einmal im Jahr per
+Sammellastschrift ein – oft mit einer alten Excel-Vorlage oder einem Programm, das noch das alte Dateiformat erzeugt.
+Genau das wird zum Problem: Banken stellen auf das ISO-20022-Format <strong>pain.008.001.08</strong> um, das alte
+pain.008.001.02 wird nicht mehr angenommen.</p>
+<h2>Was du für den Lastschrifteinzug brauchst</h2>
+<ol><li><strong>Gläubiger-Identifikationsnummer</strong> (kostenlos bei der Deutschen Bundesbank zu beantragen).</li>
+<li><strong>Inkasso-/Lastschriftvereinbarung</strong> mit der Bank des Vereins.</li>
+<li><strong>SEPA-Mandat</strong> jedes Mitglieds mit Mandatsreferenz und Unterschriftsdatum.</li>
+<li><strong>Vorabankündigung</strong> an die Mitglieder (Betrag und Termin; Frist in der Regel 14 Tage, wenn nichts anderes vereinbart ist –
+oft über Satzung, Beitragsordnung oder Einladung zur Mitgliederversammlung gelöst).</li></ol>
+<h2>Schritt für Schritt</h2>
+<ol><li>Mitgliederliste mit Name, IBAN, Mandatsreferenz, Mandatsdatum und Betrag als CSV speichern.</li>
+<li>Im Kassenwart-Kit Vereinskonto, Gläubiger-ID und Einzugstag eintragen.</li>
+<li>Liste laden: Das Tool prüft IBANs (Prüfziffer), Gläubiger-ID, Mandatsdaten und Beträge.</li>
+<li>Datei erzeugen und im Online-Banking unter „SEPA-Sammellastschrift / Datei hochladen“ einreichen.</li></ol>
+<h2>Erstlastschrift oder Folgelastschrift?</h2>
+<p>Seit 2016 darf auch der erste Einzug eines Mandats als Folgelastschrift (RCUR) eingereicht werden; FRST ist weiterhin erlaubt.
+Einmalige Einzüge werden als OOFF gekennzeichnet. Das Tool erstellt je Sequenztyp einen eigenen Block in der Datei.</p>
+<h2>Häufige Fehler</h2>
+<ul><li>Umlaute und Sonderzeichen in Namen – das Tool wandelt sie in den SEPA-Zeichensatz um (ä → ae).</li>
+<li>Einzugstag in der Vergangenheit oder zu kurzfristig.</li>
+<li>Mandatsdatum fehlt oder liegt nach dem Einzug.</li></ul>
+<div class="notice warn small">Dieser Ratgeber ersetzt keine Rechts- oder Bankberatung. Stand: Dezember 2026. Maßgeblich sind die Bedingungen eurer Bank und die Spezifikationen der Deutschen Kreditwirtschaft (DK-Anlage 3).</div>
+<p><a class="btn primary" href="../lastschrift.html">Jetzt Lastschrift-Datei erstellen</a></p>
+</main>
+<footer class="foot wrap small muted"><a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Ruhestand-Design mit deinem Text – Druckdatei sofort</title>
+<meta name="claude:search" content="Generator für personalisierte Ruhestands-Motive: Beruf, Name und Jahr eingeben, Spruch und Farbe wählen und eine Vorschau mit Wasserzeichen sehen; nach Kauf Druckdatei fürs Shirt und Karte in voller Auflösung. Schlichte, bunte Typo-Gestaltung wie ein Geschenk-Designer.">
+<style>
+@font-face{font-family:"Anton";src:url("fonts/Anton-Regular.ttf") format("truetype");font-display:block}
+@font-face{font-family:"ArchivoBlack";src:url("fonts/ArchivoBlack-Regular.ttf") format("truetype");font-display:block}
+@font-face{font-family:"FiraItalic";src:url("fonts/FiraSans-SemiBoldItalic.ttf") format("truetype");font-display:block}
+:root{--ink:#17202e;--muted:#5b6474;--line:#dde1e7;--bg:#f6f4ef;--card:#fff;--accent:#c8102e;--ok:#1e6b3a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;line-height:1.2;margin:.4em 0}
+h2{font-size:1.2rem;margin:1.2em 0 .4em}
+.lead{color:var(--muted);margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input[type=text],select{width:100%;padding:11px;border:1px solid #b9c0cb;border-radius:8px;font-size:16px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:.85rem;color:var(--muted)}
+.err{color:var(--accent);font-weight:600;min-height:1.2em}
+.okmsg{color:var(--ok);font-weight:600}
+#preview{width:100%;max-width:420px;display:block;margin:8px auto;border-radius:8px;border:1px solid var(--line)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{width:40px;height:40px;border-radius:50%;border:2px solid #999;cursor:pointer}
+.swatches button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:inline-block;padding:13px 18px;border-radius:10px;border:0;font-size:1rem;font-weight:700;text-decoration:none;cursor:pointer;text-align:center}
+.btn-buy{background:var(--accent);color:#fff;width:100%}
+.btn-buy[aria-disabled=true]{background:#c9ccd2;color:#5b6474;cursor:not-allowed}
+.btn-sec{background:var(--ink);color:#fff}
+.price{font-size:1.5rem;font-weight:800}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:12px 0}
+.check input{width:22px;height:22px;flex:0 0 auto;margin-top:2px}
+.result img{width:100%;border:1px solid var(--line);border-radius:8px;background:repeating-conic-gradient(#e9e9e9 0 25%,#fff 0 50%) 0 0/24px 24px}
+.hidden{display:none}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{font-weight:700;cursor:pointer}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin:24px 0}
+ul{padding-left:1.2em}
+</style>
+</head>
+<body>
+<main>
+<h1>Ruhestand-Design mit deinem Beruf, Namen &amp; Jahr</h1>
+<p class="lead">Typografie-Motiv zum Abschied in die Rente – als <b>Druckdatei für T-Shirts</b> (transparentes PNG) und als
+<b>Abschiedskarte/Poster A4</b>. Wird direkt hier in deinem Browser erzeugt. Kein Versand, kein Warten.</p>
+
+<section class="card" aria-labelledby="h-gen">
+<h2 id="h-gen">1. Motiv gestalten (Vorschau kostenlos)</h2>
+<label for="beruf">Beruf (so wie er aufs Motiv soll)</label>
+<input type="text" id="beruf" list="berufliste" maxlength="32" value="Krankenschwester" autocomplete="off">
+<datalist id="berufliste"></datalist>
+<div class="row">
+ <div><label for="name">Name (optional)</label>
+ <input type="text" id="name" maxlength="18" placeholder="z. B. Jutta" autocomplete="off"></div>
+ <div><label for="jahr">Jahr</label>
+ <input type="text" id="jahr" maxlength="4" inputmode="numeric" value="2027"></div>
+</div>
+<label for="spruch">Spruch</label>
+<select id="spruch"></select>
+<label>Farbe (passend zur Shirt- bzw. Kartenfarbe)</label>
+<div class="swatches" id="swatches"></div>
+<p class="err" id="err" role="alert"></p>
+<canvas id="cv" width="600" height="720" class="hidden"></canvas>
+<img id="preview" alt="Vorschau des Motivs mit Wasserzeichen">
+<p class="hint">Vorschau mit Wasserzeichen und kleiner Auflösung. Nach dem Kauf: volle Auflösung, ohne Wasserzeichen,
+beliebig viele Varianten (Beruf, Name, Jahr, Spruch, Farbe).</p>
+</section>
+
+<section class="card" aria-labelledby="h-buy" id="kaufen">
+<h2 id="h-buy">2. Freischalten kaufen</h2>
+<p class="price">4,90 € <span class="hint">Endpreis</span></p>
+<ul>
+ <li>Shirt-Druckdatei: PNG 3334 × 4000 px, transparenter Hintergrund (geeignet für Textildruck-Dienste, Copyshops, Plotter-/DTF-Druck)</li>
+ <li>Abschiedskarte/Poster: JPG A4 hoch, 2480 × 3508 px (300 dpi)</li>
+ <li>Unbegrenzt viele Varianten auf diesem Gerät/Browser</li>
+ <li>Keine Daten werden hochgeladen – die Bilder entstehen nur in deinem Browser.</li>
+</ul>
+<label class="check"><input type="checkbox" id="widerruf">
+<span>Ich verlange ausdrücklich, dass der Zugang sofort nach Zahlung freigeschaltet wird, und weiß, dass ich dadurch mein Widerrufsrecht verliere.</span></label>
+<p class="hint">Mit dem Kauf akzeptierst du die <a href="#agb">AGB</a>. Zahlung sicher über Stripe. Nach der Zahlung zeigt Stripe dir deinen Freischaltcode an.</p>
+<a id="buy" class="btn btn-buy" aria-disabled="true" role="button" target="_blank" rel="noopener" data-href="https://buy.stripe.com/3cI3cx80mg5d67c7HQg7e0a">Jetzt für 4,90 € kaufen</a>
+</section>
+
+<section class="card" aria-labelledby="h-code">
+<h2 id="h-code">3. Code eingeben &amp; Dateien erzeugen</h2>
+<div id="lockbox">
+<label for="code">Freischaltcode (steht nach der Zahlung auf der Stripe-Bestätigungsseite)</label>
+<input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<p><button class="btn btn-sec" id="unlock" type="button">Freischalten</button></p>
+<p class="err" id="codeerr" role="alert"></p>
+</div>
+<div id="unlocked" class="hidden">
+<p class="okmsg">✓ Freigeschaltet. Gestalte oben dein Motiv und tippe dann hier:</p>
+<p><button class="btn btn-sec" id="make" type="button">Druckdateien in voller Auflösung erzeugen</button></p>
+<p class="hint">Speichern: <b>Handy</b> – Bild lange gedrückt halten → „Bild sichern“/„In Fotos sichern“.
+<b>Computer</b> – Rechtsklick → „Bild speichern unter…“.</p>
+<div class="result" id="result"></div>
+</div>
+</section>
+
+<section aria-labelledby="h-info">
+<h2 id="h-info">Gut zu wissen</h2>
+<details><summary>Darf ich das Motiv verkaufen?</summary>
+<p>Die Dateien sind für den <b>privaten Gebrauch</b> (eigene Shirts, Karten, Geschenke). Weiterverkauf der Dateien oder
+bedruckter Ware ist nicht gestattet. Bitte keine Firmen-, Marken- oder Behördennamen eintragen – solche Eingaben werden blockiert.</p></details>
+<details><summary>Schriften</summary>
+<p>Anton, Archivo Black, Fira Sans – SIL Open Font License 1.1 (<a href="fonts/OFL-Anton.txt" target="_blank" rel="noopener">Lizenz</a>).</p></details>
+
+<details id="impressum"><summary>Impressum</summary>
+<p>Angaben gemäß § 5 DDG:<br>Viktor Oster<br>Römerstraße 59<br>55252 Mainz-Kastel (Wiesbaden)<br>
+E-Mail: <a href="mailto:oster.viktor@googlemail.com">oster.viktor@googlemail.com</a></p>
+<p>Verantwortlich für den Inhalt: Viktor Oster (Anschrift wie oben).</p>
+<p>Online-Streitbeilegung: Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer
+Verbraucherschlichtungsstelle teilzunehmen.</p></details>
+
+<details id="datenschutz"><summary>Datenschutz</summary>
+<p><b>Verantwortlicher:</b> Viktor Oster, Anschrift siehe Impressum.</p>
+<p><b>Hosting:</b> Diese Seite wird über claude.ai der Anthropic PBC bzw. Anthropic Ireland Ltd. bereitgestellt. Beim Aufruf
+verarbeitet der Anbieter technisch notwendige Verbindungsdaten (z. B. IP-Adresse, Zeitpunkt). Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.
+Details: Datenschutzhinweise von Anthropic.</p>
+<p><b>Motiv-Erstellung:</b> Beruf, Name und Jahr werden ausschließlich lokal in deinem Browser verarbeitet und nicht an uns übertragen.
+Der Freischaltstatus wird lokal im Browser-Speicher (localStorage) abgelegt; du kannst ihn über die Browser-Einstellungen löschen.</p>
+<p><b>Zahlung:</b> Die Zahlung erfolgt über Stripe Payments Europe Ltd., 1 Grand Canal Street Lower, Dublin 2, Irland. Stripe verarbeitet
+dazu deine Zahlungs- und Kontaktdaten (Art. 6 Abs. 1 lit. b DSGVO). Wir erhalten von Stripe Name, E-Mail, Betrag und Zahlungsstatus,
+nie vollständige Kartendaten. Aufbewahrung nach steuer-/handelsrechtlichen Fristen.</p>
+<p><b>Deine Rechte:</b> Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit, Widerspruch sowie Beschwerde bei einer
+Datenschutz-Aufsichtsbehörde (z. B. Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Rheinland-Pfalz).
+Kontakt: oster.viktor@googlemail.com</p></details>
+
+<details id="agb"><summary>AGB &amp; Widerrufsbelehrung</summary>
+<p><b>1. Vertrag:</b> Anbieter ist Viktor Oster (siehe Impressum). Gegenstand ist der Zugang zur Erstellung personalisierter
+digitaler Bilddateien (nicht körperlicher Datenträger) auf dieser Seite. Der Vertrag kommt mit Abschluss der Zahlung über Stripe zustande.</p>
+<p><b>2. Preis:</b> 4,90 € Endpreis, einmalig, kein Abo.</p>
+<p><b>3. Lieferung:</b> Sofort nach Zahlung zeigt Stripe einen Freischaltcode an. Mit diesem Code werden auf dieser Seite die Dateien in
+voller Auflösung erzeugt. Der Code gilt für die private Nutzung durch den Käufer und darf nicht weitergegeben werden.</p>
+<p><b>4. Nutzungsrecht:</b> Einfaches, nicht übertragbares Recht zur privaten Nutzung der erzeugten Dateien. Für eingegebene Texte ist der
+Käufer verantwortlich.</p>
+<p><b>5. Probleme:</b> Funktioniert die Freischaltung nicht, schreibe an oster.viktor@googlemail.com – wir helfen oder erstatten den Betrag.</p>
+<p><b>Widerrufsrecht:</b> Verbraucher haben grundsätzlich ein 14-tägiges Widerrufsrecht. Der Widerruf ist zu richten an:
+Viktor Oster, Römerstraße 59, 55252 Mainz-Kastel, oster.viktor@googlemail.com. Folgen: Bereits gezahlte Beträge werden binnen 14 Tagen
+über dasselbe Zahlungsmittel erstattet.</p>
+<p><b>Erlöschen des Widerrufsrechts:</b> Bei digitalen Inhalten erlischt das Widerrufsrecht, wenn wir mit der Ausführung begonnen haben,
+nachdem du ausdrücklich zugestimmt hast, dass wir vor Ablauf der Widerrufsfrist beginnen, und du deine Kenntnis davon bestätigt hast, dass
+du dadurch dein Widerrufsrecht verlierst (§ 356 Abs. 5 BGB). Diese Zustimmung gibst du über das Pflicht-Häkchen vor dem Kauf-Button.</p>
+<p><b>Muster-Widerrufsformular:</b> An Viktor Oster, Römerstraße 59, 55252 Mainz-Kastel, oster.viktor@googlemail.com: Hiermit widerrufe(n)
+ich/wir den von mir/uns abgeschlossenen Vertrag über den Kauf folgender digitaler Inhalte (*) – Bestellt am (*) – Name – Anschrift – Datum.</p></details>
+</section>
+<footer>© Viktor Oster · <a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#agb">AGB/Widerruf</a></footer>
+</main>
+
+<script>
+"use strict";
+// SHA-256 von ("ruhestand-c:" + CODE). Wird von set_code.py ersetzt; der Klartext-Code steht NICHT in der Seite.
+const CODE_HASH = "cd484e3fd96d4321c9759e07f37f2a50fcd84336b9b9aba3f82fb15ffcf4f338";
+const BUY_URL_RAW = document.getElementById("buy").dataset.href;
+
+const BERUFE = ["Krankenpfleger","Krankenschwester","Pflegefachmann","Pflegefachfrau","Altenpfleger","Altenpflegerin","Arzt","Ärztin","Zahnarzt","Zahnärztin","Apotheker","Apothekerin","Entbindungspfleger","Hebamme","Physiotherapeut","Physiotherapeutin","Medizinischer Fachangestellter","Medizinische Fachangestellte","Lehrer","Lehrerin","Erzieher","Erzieherin","Schulleiter","Schulleiterin","Professor","Professorin","Polizist","Polizistin","Feuerwehrmann","Feuerwehrfrau","Beamter","Beamtin","Soldat","Soldatin","Postbote","Postbotin","Busfahrer","Busfahrerin","Lokführer","Lokführerin","Lkw-Fahrer","Lkw-Fahrerin","Pilot","Pilotin","Taxifahrer","Taxifahrerin","Elektriker","Elektrikerin","Maurer","Maurerin","Zimmermann","Zimmerin","Dachdecker","Dachdeckerin","Tischler","Tischlerin","Schreiner","Schreinerin","Maler","Malerin","Installateur","Installateurin","Kfz-Mechaniker","Kfz-Mechanikerin","Schlosser","Schlosserin","Bäcker","Bäckerin","Metzger","Metzgerin","Friseur","Friseurin","Koch","Köchin","Kellner","Kellnerin","Landwirt","Landwirtin","Gärtner","Gärtnerin","Ingenieur","Ingenieurin","Chemikant","Chemikantin","Industriemechaniker","Industriemechanikerin","Schichtarbeiter","Schichtarbeiterin","Lagerist","Lageristin","Buchhalter","Buchhalterin","Sekretär","Sekretärin","Bankkaufmann","Bankkauffrau","Verkäufer","Verkäuferin","Informatiker","Informatikerin","Steuerberater","Steuerberaterin","Hausmeister","Hausmeisterin"];
+const SPRUECHE = [
+ {id:"t1", label:"Name · BERUF · im Ruhestand seit Jahr", oben:"{NAME}", haupt:"{BERUF}", unten:"im Ruhestand seit {JAHR}", nameGross:true},
+ {id:"t2", label:"Die Schicht ist vorbei · BERUF · Ruhestand Jahr", oben:"Die Schicht ist vorbei", haupt:"{BERUF}", unten:"Ruhestand {JAHR}"},
+ {id:"t3", label:"Offiziell · BERUF a. D. · Seit Jahr Chef meiner Zeit", oben:"Offiziell", haupt:"{BERUF} a. D.", unten:"Seit {JAHR} Chef meiner Zeit"},
+ {id:"t4", label:"Der Wecker hat frei · BERUF · in Rente seit Jahr", oben:"Der Wecker hat frei", haupt:"{BERUF}", unten:"in Rente seit {JAHR}"},
+ {id:"t5", label:"Geschafft! · BERUF · Ruhestand Jahr", oben:"Geschafft!", haupt:"{BERUF}", unten:"Ruhestand {JAHR}"},
+ {id:"t6", label:"Ab jetzt zuständig für nichts · BERUF · Rente Jahr", oben:"Ab jetzt zuständig für nichts", haupt:"{BERUF}", unten:"Rente {JAHR}"},
+ {id:"t7", label:"Urlaub ohne Rückflug · BERUF · Ruhestand Jahr", oben:"Urlaub ohne Rückflug", haupt:"{BERUF}", unten:"Ruhestand {JAHR}"},
+ {id:"t8", label:"Ab Jahr gilt: · BERUF · Kaffee in Ruhe trinken", oben:"Ab {JAHR} gilt:", haupt:"{BERUF}", unten:"Kaffee in Ruhe trinken"}
+];
+// text, akzent, neben, shirtfarbe (Vorschau), kartenhintergrund
+const SCHEMATA = [
+ {id:"weiss_gold", text:"#FFFFFF", akzent:"#E8B84A", neben:"#D9D9D9", bg:"#111111", karte:"#14213D", name:"Weiß-Gold (für dunkle Shirts)"},
+ {id:"creme_koralle", text:"#FFF4E0", akzent:"#FF7A59", neben:"#F2D7B6", bg:"#1B2A4A", karte:"#1B2A4A", name:"Creme-Koralle (für dunkle Shirts)"},
+ {id:"mint_weiss", text:"#FFFFFF", akzent:"#7FE0C2", neben:"#CFEFE6", bg:"#1D4E5A", karte:"#1D4E5A", name:"Mint-Weiß (für dunkle Shirts)"},
+ {id:"schwarz_rot", text:"#1A1A1A", akzent:"#C8102E", neben:"#4D4D4D", bg:"#FFFFFF", karte:"#FBF7EF", name:"Schwarz-Rot (für helle Shirts)"},
+ {id:"navy_orange", text:"#14213D", akzent:"#F28C28", neben:"#3A4A6B", bg:"#E6D5B0", karte:"#FBF7EF", name:"Navy-Orange (für helle Shirts)"},
+ {id:"gruen_gold", text:"#1E4D2B", akzent:"#B8860B", neben:"#3F6B4A", bg:"#F5EEDC", karte:"#F5EEDC", name:"Dunkelgrün-Gold (für helle Shirts)"}
+];
+const SPERR = ["bundeswehr","deutsche bahn","db cargo","deutsche post","dhl","lufthansa","polizei nrw","bundespolizei","rotes kreuz",
+ "drk","malteser","johanniter","adac","amazon","spreadshirt","disney","marvel","star wars","harry potter","pokemon","nike","adidas",
+ "puma","coca-cola","haribo","lidl","aldi","rewe","edeka","bosch","siemens","basf","mercedes","volkswagen","porsche","bmw","audi",
+ "fifa","uefa","bundesliga","olympia","olympisch","ich habe fertig","ich hab fertig","keep calm","just do it"];
+const ZEICHEN = /^[A-Za-zÄÖÜäöüßÀ-ÿ .'\-]*$/;
+
+const $ = id => document.getElementById(id);
+let schema = SCHEMATA[3];
+let unlocked = false;
+
+function store(k, v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v);}catch(e){ return null; } }
+
+function eingaben(){
+  const beruf = $("beruf").value.trim(), name = $("name").value.trim(), jahr = $("jahr").value.trim();
+  const sp = SPRUECHE.find(s => s.id === $("spruch").value) || SPRUECHE[0];
+  if(!beruf) return {fehler:"Bitte einen Beruf eingeben."};
+  if(!ZEICHEN.test(beruf) || !ZEICHEN.test(name)) return {fehler:"Nur Buchstaben, Leerzeichen, Bindestrich, Punkt und Apostroph erlaubt."};
+  if(!/^20[2-4]\d$/.test(jahr)) return {fehler:"Jahr bitte zwischen 2020 und 2049 angeben."};
+  const alles = (" " + beruf + " " + name + " ").toLowerCase();
+  for(const s of SPERR){ if(new RegExp("(^|[^a-zäöüß])" + s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "([^a-zäöüß]|$)").test(alles))
+    return {fehler:"Geschützte Firmen-/Marken-/Behördennamen sind nicht erlaubt („" + s + "“)."}; }
+  if(sp.nameGross && !name) return {fehler:"Für diesen Spruch bitte einen Namen eingeben (oder anderen Spruch wählen)."};
+  const f = t => t.replace("{BERUF}", beruf).replace("{JAHR}", jahr).replace("{NAME}", name);
+  let oben = f(sp.oben);
+  if(name && !sp.nameGross) oben = name + " – " + oben;
+  return {oben, haupt:f(sp.haupt), unten:f(sp.unten), nameGross:!!sp.nameGross};
+}
+
+function fit(ctx, text, font, maxPx, breite, minPx){
+  let lo = minPx || 10, hi = maxPx, best = lo;
+  while(lo <= hi){ const mid = (lo + hi) >> 1; ctx.font = mid + "px " + font;
+    if(ctx.measureText(text).width <= breite){ best = mid; lo = mid + 1; } else hi = mid - 1; }
+  return best;
+}
+function umbrechen(t){
+  const k = [];
+  for(let i=0;i<t.length;i++){ if(t[i]===" ") k.push([t.slice(0,i), t.slice(i+1)]); else if(t[i]==="-") k.push([t.slice(0,i+1), t.slice(i+1)]); }
+  if(!k.length) return [t];
+  k.sort((a,b)=>Math.abs(a[0].length-a[1].length)-Math.abs(b[0].length-b[1].length));
+  return k[0];
+}
+
+// Zeichnet das Motiv auf ctx (Breite W, Höhe H); Layout skaliert mit W (Referenz 4500).
+function zeichne(ctx, W, H, e, sch, opt){
+  const s = W / 4500, rand = 250*s, nutz = W - 2*rand;
+  const zeilen = [];
+  if(e.oben){ const g = fit(ctx, e.oben, "FiraItalic", (e.nameGross?700:380)*s, nutz*0.9); zeilen.push({t:e.oben, font:"FiraItalic", g, rolle:"oben"}); }
+  const hg = e.haupt.toUpperCase();
+  let g = fit(ctx, hg, "Anton", 1150*s, nutz, 100*s), teile = [hg];
+  if(g < 650*s){ teile = umbrechen(hg); g = Math.min(...teile.map(t => fit(ctx, t, "Anton", 1000*s, nutz, 100*s))); }
+  teile.forEach(t => zeilen.push({t, font:"Anton", g, rolle:"haupt"}));
+  zeilen.push({rolle:"dekor"});
+  const ug = e.unten.toUpperCase();
+  zeilen.push({t:ug, font:"ArchivoBlack", g:fit(ctx, ug, "ArchivoBlack", 330*s, nutz*0.92), rolle:"unten"});
+  const abstand = {oben:140*s, haupt:110*s, dekor:150*s, unten:0};
+  zeilen.forEach(z => { if(z.rolle==="dekor"){ z.h = 60*s; return; }
+    ctx.font = z.g + "px " + z.font; const m = ctx.measureText(z.t);
+    z.asc = m.actualBoundingBoxAscent; z.h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent; });
+  const gesamt = zeilen.reduce((a,z,i)=>a+z.h+(i<zeilen.length-1?abstand[z.rolle]:0),0);
+  let y = (opt && opt.mitte) ? (H - gesamt)/2 : rand + Math.max(0, (2800*s - gesamt)/2);
+  const farbe = {oben:sch.neben, haupt:sch.text, unten:sch.akzent};
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  for(const z of zeilen){
+    if(z.rolle==="dekor"){ const m = W/2, l = 1300*s; ctx.fillStyle = sch.akzent;
+      ctx.fillRect(m-l, y+26*s, l-140*s, 8*s); ctx.fillRect(m+140*s, y+26*s, l-140*s, 8*s);
+      ctx.beginPath(); ctx.moveTo(m, y-20*s); ctx.lineTo(m+50*s, y+30*s); ctx.lineTo(m, y+80*s); ctx.lineTo(m-50*s, y+30*s); ctx.closePath(); ctx.fill();
+    } else { ctx.font = z.g + "px " + z.font; ctx.fillStyle = farbe[z.rolle]; ctx.fillText(z.t, W/2, y + z.asc); }
+    y += z.h + abstand[z.rolle];
+  }
+}
+
+let previewUrl = null;
+function vorschau(){
+  const e = eingaben(); $("err").textContent = e.fehler || "";
+  if(e.fehler) return;
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  ctx.fillStyle = schema.bg; ctx.fillRect(0,0,cv.width,cv.height);
+  zeichne(ctx, cv.width, cv.height, e, schema, {mitte:true});
+  if(!unlocked){ ctx.save(); ctx.translate(cv.width/2, cv.height/2); ctx.rotate(-0.5);
+    ctx.font = "80px Anton"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(200,16,46,0.35)";
+    for(let i=-3;i<=3;i++) ctx.fillText("VORSCHAU", 0, i*170); ctx.restore(); }
+  $("preview").src = cv.toDataURL("image/jpeg", 0.85);
+}
+
+function toBlobUrl(canvas, type, q){
+  return new Promise((res, rej) => canvas.toBlob(b => b ? res(URL.createObjectURL(b)) : rej(new Error("toBlob fehlgeschlagen")), type, q));
+}
+const alteUrls = [];
+async function erzeugeDateien(){
+  if(!unlocked) return;
+  const e = eingaben(); if(e.fehler){ $("err").textContent = e.fehler; return; }
+  $("make").disabled = true; $("make").textContent = "Wird erzeugt…";
+  try{
+    alteUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
+    const a = document.createElement("canvas"); a.width = 3334; a.height = 4000;
+    zeichne(a.getContext("2d"), a.width, a.height, e, schema);
+    const k = document.createElement("canvas"); k.width = 2480; k.height = 3508;
+    const kc = k.getContext("2d"); kc.fillStyle = schema.karte; kc.fillRect(0,0,k.width,k.height);
+    const kartenSchema = schema;
+    zeichne(kc, k.width, k.height, e, kartenSchema, {mitte:true});
+    const u1 = await toBlobUrl(a, "image/png"), u2 = await toBlobUrl(k, "image/jpeg", 0.92);
+    alteUrls.push(u1, u2); a.width = a.height = k.width = k.height = 1; // Speicher freigeben
+    const slug = (e.haupt + "-" + $("jahr").value).toLowerCase().replace(/[^a-z0-9äöüß]+/g,"-");
+    $("result").innerHTML = "";
+    [["Shirt-Druckdatei (PNG, transparent, 3334 × 4000 px)", u1, slug+"-shirt.png"], ["Abschiedskarte/Poster A4 (JPG, 2480 × 3508 px)", u2, slug+"-karte-a4.jpg"]]
+      .forEach(([t,u,n]) => { const h = document.createElement("h3"); h.textContent = t;
+        const im = document.createElement("img"); im.src = u; im.alt = t + " – " + n; im.title = n;
+        $("result").append(h, im); });
+  }catch(err){ $("err").textContent = "Erzeugen fehlgeschlagen: " + err.message + " – bitte anderen Browser versuchen."; }
+  $("make").disabled = false; $("make").textContent = "Druckdateien in voller Auflösung erzeugen";
+}
+
+async function sha256hex(t){
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2,"0")).join("");
+}
+async function pruefeCode(code, still){
+  const c = code.trim().toUpperCase();
+  if(!c){ if(!still) $("codeerr").textContent = "Bitte Code eingeben."; return false; }
+  let h; try{ h = await sha256hex("ruhestand-c:" + c); }catch(e){ $("codeerr").textContent = "Dein Browser unterstützt die Prüfung nicht – bitte aktuellen Browser nutzen."; return false; }
+  if(h === CODE_HASH){ unlocked = true; store("rc_code", c); $("lockbox").classList.add("hidden"); $("unlocked").classList.remove("hidden"); vorschau(); return true; }
+  if(!still) $("codeerr").textContent = "Code ungültig. Bitte genau so eingeben, wie er nach der Zahlung angezeigt wurde.";
+  return false;
+}
+
+function kaufButton(){
+  const ok = $("widerruf").checked, b = $("buy");
+  b.setAttribute("aria-disabled", ok ? "false" : "true");
+  if(ok) b.setAttribute("href", BUY_URL_RAW); else b.removeAttribute("href");
+}
+
+function init(){
+  $("berufliste").innerHTML = BERUFE.map(b => '<option value="' + b + '">').join("");
+  SPRUECHE.forEach(s => { const o = document.createElement("option"); o.value = s.id; o.textContent = s.label; $("spruch").append(o); });
+  $("spruch").value = "t3";
+  SCHEMATA.forEach(sc => { const b = document.createElement("button"); b.type = "button"; b.title = sc.name; b.setAttribute("aria-label", sc.name);
+    b.style.background = "linear-gradient(135deg," + sc.bg + " 50%," + sc.akzent + " 50%)";
+    b.setAttribute("aria-pressed", sc === schema ? "true" : "false");
+    b.addEventListener("click", () => { schema = sc; document.querySelectorAll("#swatches button").forEach(x => x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); vorschau(); });
+    $("swatches").append(b); });
+  ["beruf","name","jahr","spruch"].forEach(id => $(id).addEventListener("input", vorschau));
+  $("widerruf").addEventListener("change", kaufButton);
+  $("buy").addEventListener("click", ev => { if(!$("widerruf").checked){ ev.preventDefault(); $("err").textContent = ""; $("widerruf").focus();
+    $("widerruf").parentElement.style.outline = "2px solid #c8102e"; } });
+  $("unlock").addEventListener("click", () => pruefeCode($("code").value));
+  $("code").addEventListener("keydown", ev => { if(ev.key === "Enter") pruefeCode($("code").value); });
+  $("make").addEventListener("click", erzeugeDateien);
+  kaufButton();
+  const gespeichert = store("rc_code");
+  Promise.all([document.fonts.load("80px Anton"), document.fonts.load("80px ArchivoBlack"), document.fonts.load("80px FiraItalic")])
+    .catch(() => null).then(() => { vorschau(); if(gespeichert) pruefeCode(gespeichert, true); });
+}
+init();
+</script>
+</body>
+</html>

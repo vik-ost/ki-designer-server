@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website-Selbstcheck – Google Fonts, Tracker, Barrierefreiheit prüfen (im Browser)</title>
+<meta name="claude:search" content="Browser-Werkzeug zum Selbstprüfen der eigenen Website: HTML-Quelltext einfügen und auf externe Google Fonts, Tracker ohne Einwilligung, Barrierefreiheits-Grundlagen und unsichere Links prüfen lassen; Punktzahl und Befundliste gratis, Anleitungen in der Pro-Version. Technischer Prüfbericht-Look ähnlich einem SEO-Checker.">
+<meta name="description" content="Prüfen Sie den Quelltext Ihrer Website direkt im Browser auf extern geladene Google Fonts, Tracker ohne Einwilligungssperre, Barrierefreiheits-Basics und http-Einbindungen. Ohne Upload.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="top">
+  <div class="wrap"><b>Website-Selbstcheck</b> <span id="proBadge" class="badge" hidden>PRO</span>
+  <nav aria-label="Hauptnavigation"><a href="#pruefen">Prüfen</a> <a href="#kaufen">Pro</a> <a href="#faq">FAQ</a> <a href="#impressum">Impressum</a></nav></div>
+</header>
+<main id="inhalt">
+<section class="hero wrap">
+  <h1>Ihre Website in 1 Minute technisch durchleuchten – ohne Upload</h1>
+  <p>Der Check findet typische technische Stolperfallen kleiner Websites:</p>
+  <ul class="checks">
+    <li><b>Google Fonts</b> direkt von Google-Servern geladen</li>
+    <li><b>Tracker</b> (Analytics, Meta-Pixel, Hotjar …) ohne erkennbare Einwilligungs-Sperre</li>
+    <li><b>YouTube, Google Maps</b> und andere Einbettungen, die sofort laden</li>
+    <li><b>Barrierefreiheit</b>: fehlende Alt-Texte, unbeschriftete Formulare und Buttons, Sprache, Zoom-Sperre, Überschriften</li>
+    <li><b>Unverschlüsselte http://-Einbindungen</b> und fehlende Links zu Impressum und Datenschutz</li>
+  </ul>
+  <p class="privacy">🔒 Alles läuft <b>in Ihrem Browser</b>. Ihr Quelltext wird nicht hochgeladen, gespeichert oder versendet.</p>
+</section>
+
+<section id="pruefen" class="wrap card">
+  <h2>1. Quelltext prüfen <small>(kostenlos)</small></h2>
+  <details class="howto"><summary>So kommen Sie an den Quelltext (30 Sekunden)</summary>
+    <ol><li><b>Computer:</b> Ihre Website öffnen → Rechtsklick auf eine freie Stelle → „Seitenquelltext anzeigen“ (oder Strg+U / ⌥⌘U) → alles markieren (Strg+A / ⌘A) → kopieren.</li>
+    <li>Hier in das Feld einfügen und „Jetzt prüfen“ klicken.</li>
+    <li>Wiederholen Sie das für wichtige Unterseiten (Kontakt, Shop).</li>
+    <li><b>Handy:</b> Vor die Adresse <code>view-source:</code> schreiben (Chrome/Android) oder eine gespeicherte .html-Datei wählen.</li></ol>
+  </details>
+  <label for="src">HTML-Quelltext Ihrer Seite</label>
+  <textarea id="src" rows="8" spellcheck="false" placeholder="&lt;!DOCTYPE html&gt; … hier einfügen"></textarea>
+  <div class="row">
+    <button type="button" id="btnCheck" class="primary">Jetzt prüfen</button>
+    <label class="filebtn">oder HTML-Datei wählen <input type="file" id="file" accept=".html,.htm,text/html"></label>
+    <button type="button" id="btnDemo" class="ghost">Beispielseite testen</button>
+  </div>
+  <p id="checkMsg" class="msg" role="status" aria-live="polite"></p>
+  <div id="result" hidden aria-live="polite"></div>
+  <div id="general"></div>
+</section>
+
+<section id="kaufen" class="wrap card">
+  <h2>2. Pro freischalten</h2>
+  <div class="offer">
+    <div>
+      <p class="price">12,00 € <small>Endpreis, einmalig, kein Abo</small></p>
+      <ul>
+        <li><b>Fundstellen</b>: die genaue Code-Zeile zu jedem Befund</li>
+        <li><b>Schritt-für-Schritt-Anleitungen</b> zur Behebung, auch für WordPress, Elementor, Cookiebot, Usercentrics, Borlabs, Klaro</li>
+        <li>2-Minuten-<b>Browser-Test</b>, mit dem Sie selbst prüfen, ob Tracker vor der Einwilligung laden</li>
+        <li><b>Bericht</b> zum Kopieren oder Drucken, z. B. für Ihre Webagentur</li>
+        <li>Unbegrenzt viele Prüfungen und Seiten, auf diesem Gerät gespeichert</li>
+      </ul>
+    </div>
+    <div class="buybox">
+      <label class="agree"><input type="checkbox" id="agree"> Ich verlange ausdrücklich, dass der Zugang sofort nach Zahlung freigeschaltet wird, und weiß, dass ich dadurch mein Widerrufsrecht verliere.</label>
+      <p class="small">Es gelten die <a href="#agb">AGB</a>. <a href="#widerruf">Widerrufsbelehrung</a>.</p>
+      <a id="buyLink" class="primary btn disabled" data-href="https://buy.stripe.com/aFa3cx2G2bOXeDId2ag7e0f" target="_blank" rel="noopener" aria-disabled="true">Jetzt kaufen – 12,00 €</a>
+      <p class="small">Sichere Zahlung über Stripe (Karte, Apple Pay, Google Pay u. a.). Nach der Zahlung zeigt Stripe Ihren <b>Freischaltcode</b> an. Bitte notieren oder fotografieren.</p>
+    </div>
+  </div>
+  <h3>Freischaltcode eingeben</h3>
+  <div class="row">
+    <label for="code" class="sr">Freischaltcode</label>
+    <input id="code" type="text" autocomplete="off" autocapitalize="characters" placeholder="WSC-XXXX-XXXX-XXXX-XXXX">
+    <button type="button" id="btnUnlock" class="primary">Freischalten</button>
+  </div>
+  <p id="unlockMsg" class="msg" role="status" aria-live="polite"></p>
+</section>
+
+<section id="faq" class="wrap card">
+  <h2>Häufige Fragen</h2>
+  <h3>Ist das eine Rechtsprüfung?</h3>
+  <p>Nein. Das Werkzeug zeigt <b>nur technische Befunde</b> aus dem Quelltext, etwa „Skript X lädt ohne Einwilligungs-Sperre“. Es sagt nicht, ob Ihre Website rechtlich zulässig ist, und prüft keine Rechtstexte. Für rechtliche Fragen wenden Sie sich an eine Anwältin oder einen Anwalt, Ihre Kammer oder Ihren Verband.</p>
+  <h3>Findet der Check alles?</h3>
+  <p>Nein. Ein Quelltext-Check sieht keine Inhalte, die erst später per JavaScript geladen werden, und prüft weder Farbkontraste noch die Bedienung per Tastatur. Pro enthält deshalb Anleitungen für einfache Selbsttests im Browser.</p>
+  <h3>Wird meine Website gescannt?</h3>
+  <p>Nein. Geprüft wird nur, was Sie selbst einfügen, und zwar lokal in Ihrem Browser. Es gibt keinen Server, der Ihre Daten erhält.</p>
+  <h3>Ich habe meinen Code verloren.</h3>
+  <p>Schreiben Sie an die E-Mail-Adresse im Impressum. Nennen Sie das Kaufdatum und die E-Mail-Adresse, mit der Sie bezahlt haben.</p>
+</section>
+
+<section id="impressum" class="wrap card legal">
+  <h2>Impressum</h2>
+  <p>Viktor Oster<br>Römerstraße 59<br>55252 Mainz-Kastel (Wiesbaden)<br>E-Mail: <a href="mailto:oster.viktor@googlemail.com">oster.viktor@googlemail.com</a></p>
+  <p>Verantwortlich für den Inhalt: Viktor Oster, Anschrift wie oben.</p>
+  <p>Plattform der EU-Kommission zur Online-Streitbeilegung: <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener">ec.europa.eu/consumers/odr</a>. Wir sind nicht bereit und nicht verpflichtet, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+</section>
+
+<section id="datenschutz" class="wrap card legal">
+  <h2>Datenschutz</h2>
+  <p><b>Verantwortlicher:</b> Viktor Oster, Anschrift siehe Impressum.</p>
+  <p><b>Bereitstellung der Seite:</b> Diese Seite wird über die Plattform claude.ai der Firma Anthropic bereitgestellt. Beim Aufruf verarbeitet Anthropic technisch notwendige Zugriffsdaten (z. B. IP-Adresse, Zeitpunkt, Browser). Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sichere Bereitstellung). Einzelheiten stehen in den Datenschutzhinweisen von Anthropic.</p>
+  <p><b>Prüfwerkzeug:</b> Der eingefügte Quelltext wird ausschließlich lokal in Ihrem Browser verarbeitet und nicht an uns oder Dritte übertragen. Nach einer Freischaltung wird der Code im lokalen Speicher (localStorage) Ihres Browsers abgelegt, damit Pro beim nächsten Besuch aktiv bleibt. Sie können ihn jederzeit über die Browser-Einstellungen löschen. Wir setzen keine Tracking-Cookies und keine Analyse-Werkzeuge ein.</p>
+  <p><b>Zahlung:</b> Bezahlt wird über Stripe Payments Europe Ltd., 1 Grand Canal Street Lower, Dublin 2, Irland. Stripe verarbeitet die zur Zahlung nötigen Daten (z. B. Name, E-Mail, Zahlungsdaten) zur Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO) und zur Betrugsvermeidung. Wir erhalten von Stripe die Angaben zum Kauf (Name, E-Mail, Betrag, Zeitpunkt), aber keine vollständigen Kartendaten. Diese Daten bewahren wir für die gesetzlichen Aufbewahrungsfristen auf (bis zu 10 Jahre, § 147 AO).</p>
+  <p><b>Ihre Rechte:</b> Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit, Widerspruch sowie Beschwerde bei einer Aufsichtsbehörde, z. B. beim Landesbeauftragten für Datenschutz Rheinland-Pfalz. Kontakt: E-Mail siehe Impressum.</p>
+</section>
+
+<section id="agb" class="wrap card legal">
+  <h2>AGB</h2>
+  <ol>
+    <li><b>Anbieter:</b> Viktor Oster (siehe Impressum). Die AGB gelten für den Kauf von „Website-Selbstcheck Pro“ über diese Seite.</li>
+    <li><b>Leistung:</b> Digitale Inhalte, nämlich die Freischaltung der Pro-Funktionen dieses browserbasierten Prüfwerkzeugs (Fundstellen, Anleitungen, Bericht) per Freischaltcode. Das Werkzeug liefert ausschließlich automatisierte technische Hinweise und <b>keine Rechtsberatung</b>. Es erkennt nicht alle möglichen Probleme. Ein bestimmtes rechtliches oder technisches Ergebnis wird nicht geschuldet.</li>
+    <li><b>Vertragsschluss:</b> Mit dem Abschluss der Zahlung über Stripe kommt der Vertrag zustande. Der Freischaltcode wird direkt nach der Zahlung angezeigt.</li>
+    <li><b>Preis:</b> 12,00 € Endpreis, einmalig. Es entstehen keine Folgekosten und kein Abo.</li>
+    <li><b>Nutzungsdauer:</b> Der Zugang gilt mindestens 12 Monate ab Kauf. Wird die Seite vorher eingestellt, erstatten wir den Kaufpreis auf Anfrage anteilig. Der Code ist für den eigenen Gebrauch bestimmt und darf nicht öffentlich weitergegeben werden.</li>
+    <li><b>Haftung:</b> Wir haften unbeschränkt bei Vorsatz, grober Fahrlässigkeit und bei Verletzung von Leben, Körper oder Gesundheit. Bei leichter Fahrlässigkeit haften wir nur bei Verletzung wesentlicher Vertragspflichten, begrenzt auf den vorhersehbaren, vertragstypischen Schaden. Die gesetzlichen Gewährleistungsrechte bleiben unberührt.</li>
+    <li><b>Recht:</b> Es gilt deutsches Recht. Zwingende Verbraucherschutzvorschriften des Staates, in dem Sie wohnen, bleiben unberührt.</li>
+  </ol>
+</section>
+
+<section id="widerruf" class="wrap card legal">
+  <h2>Widerrufsbelehrung</h2>
+  <p><b>Widerrufsrecht:</b> Verbraucher haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses. Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (Viktor Oster, Römerstraße 59, 55252 Mainz-Kastel, oster.viktor@googlemail.com) mittels einer eindeutigen Erklärung (z. B. E-Mail) über Ihren Entschluss informieren, diesen Vertrag zu widerrufen. Zur Wahrung der Frist reicht es aus, dass Sie die Mitteilung vor Ablauf der Frist absenden.</p>
+  <p><b>Folgen des Widerrufs:</b> Wenn Sie diesen Vertrag widerrufen, zahlen wir Ihnen alle Zahlungen unverzüglich und spätestens binnen vierzehn Tagen ab Eingang Ihres Widerrufs zurück, und zwar über dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben.</p>
+  <p><b>Erlöschen des Widerrufsrechts:</b> Bei einem Vertrag über nicht auf einem körperlichen Datenträger befindliche digitale Inhalte erlischt das Widerrufsrecht, wenn wir mit der Vertragserfüllung begonnen haben, nachdem Sie ausdrücklich zugestimmt haben, dass wir vor Ablauf der Widerrufsfrist mit der Ausführung beginnen, und Sie Ihre Kenntnis davon bestätigt haben, dass Sie durch Ihre Zustimmung Ihr Widerrufsrecht verlieren (§ 356 Abs. 5 BGB). Diese Zustimmung geben Sie über das Pflicht-Häkchen vor dem Kauf. Die Bestätigung erhalten Sie mit der Zahlungsbestätigung.</p>
+  <p><b>Muster-Widerrufsformular:</b> An Viktor Oster, Römerstraße 59, 55252 Mainz-Kastel, oster.viktor@googlemail.com: Hiermit widerrufe(n) ich/wir den von mir/uns abgeschlossenen Vertrag über den Kauf der folgenden digitalen Inhalte: Website-Selbstcheck Pro / Bestellt am (*) / Name / Anschrift / Datum. (*) Unzutreffendes streichen.</p>
+</section>
+</main>
+<footer class="wrap foot"><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#agb">AGB</a> · <a href="#widerruf">Widerruf</a><br><small>Technische Hinweise, keine Rechtsberatung.</small></footer>
+
+<textarea id="demoSrc" hidden aria-hidden="true" tabindex="-1">
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DEMO"></script>
+<script src="https://connect.facebook.net/en_US/fbevents.js"></script>
+</head>
+<body>
+<h1>Malerbetrieb Beispiel</h1><h4>Leistungen</h4>
+<img src="team.jpg">
+<a href="kontakt.html">Kontakt</a> <a href="leistungen.html"></a>
+<form action="http://beispiel.invalid/senden"><input type="email" name="mail" placeholder="E-Mail"><button></button></form>
+<iframe src="https://www.youtube.com/embed/demo"></iframe>
+</body>
+</html>
+</textarea>
+<script src="checks.js"></script>
+<script src="pro.enc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+:root { --ink:#18222c; --muted:#5b6876; --line:#dce2e7; --acc:#0d6e5d; --bg:#f5f7f6; --mark:#fff1b8 }
+* { box-sizing:border-box }
+html { scroll-behavior:smooth }
+body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); line-height:1.5 }
+.wrap { max-width:900px; margin:0 auto; padding:0 16px }
+.hero { background:#e8f1ee; border-bottom:1px solid var(--line); padding:36px 0 30px }
+.kicker { color:var(--acc); font-weight:600; margin:0 0 6px; text-transform:uppercase; font-size:.8rem; letter-spacing:.04em }
+h1 { font-size:1.75rem; line-height:1.2; margin:0 0 12px } h2 { font-size:1.3rem; margin:0 0 10px } h3 { margin:0 0 6px; font-size:1.05rem }
+.lead { font-size:1.05rem; color:#33414e; margin:0 0 18px }
+.btn { display:inline-block; background:var(--acc); color:#fff; border:0; border-radius:8px; padding:12px 18px; font:inherit; font-weight:600; text-decoration:none; cursor:pointer; margin:4px 0 }
+.btn.ghost { background:#fff; color:var(--acc); border:1px solid var(--acc) }
+.btn.disabled { background:#9fb5af; cursor:not-allowed }
+.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; margin:16px 0 }
+.grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-top:16px }
+.grid3 .card { margin:0 }
+.muted { color:var(--muted) } .small { font-size:.88rem }
+.form2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px 14px }
+.form2 > * { min-width:0 }
+label { display:block; font-size:.88rem; color:var(--muted) } label small { display:block; font-size:.75rem }
+input, select, textarea { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font:inherit; color:var(--ink); background:#fff; margin-top:3px }
+.result { background:#e8f1ee; border-radius:8px; padding:12px 14px; margin-top:12px }
+.result b { font-size:1.2rem }
+.doc { background:#fff; border:1px solid var(--line); border-radius:6px; padding:18px; font-family:Georgia,"Times New Roman",serif; font-size:.95rem; white-space:normal }
+.doc h4 { margin:14px 0 4px; font-family:system-ui,sans-serif; font-size:.95rem }
+.doc h3 { text-align:center; margin:0 0 12px; font-family:system-ui,sans-serif }
+.doc p { margin:0 0 8px; white-space:pre-wrap }
+.doc mark { background:var(--mark) }
+.doc ul { padding-left:0; list-style:none } .doc li { margin:4px 0 }
+.sample .fade { color:var(--muted); font-style:italic }
+.buy { border:2px solid var(--acc) }
+.checks { padding-left:1.2em } .checks li { margin:3px 0 }
+.consent { display:flex; gap:10px; align-items:flex-start; color:var(--ink); font-size:.95rem; background:#fff8e1; border:1px solid #f0dc9b; border-radius:8px; padding:10px; margin:10px 0 }
+.consent input { width:22px; height:22px; margin:2px 0 0; flex:none }
+.unlock { display:flex; gap:8px; flex-wrap:wrap } .unlock input { flex:1 1 220px; text-transform:uppercase; margin:4px 0 } .unlock .btn { flex:none }
+.ok { color:var(--acc); font-weight:600 } .err { color:#a12a2a }
+.tabs { display:flex; gap:6px; flex-wrap:wrap; margin:16px 0 10px }
+.tabs button { background:#eef3f1; border:1px solid var(--line); border-radius:999px; padding:7px 12px; font:inherit; cursor:pointer; color:var(--ink) }
+.tabs button[aria-selected=true] { background:var(--acc); color:#fff; border-color:var(--acc) }
+.sigs { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-top:12px }
+.sigs canvas { width:100%; height:110px; border:1px dashed #9aa6b1; border-radius:6px; background:#fcfcfc; touch-action:none }
+.sigs span { font-size:.8rem; color:var(--muted) }
+.link { background:none; border:0; color:var(--acc); text-decoration:underline; cursor:pointer; font:inherit; padding:0 }
+.actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px }
+#copyBox { min-height:160px; margin-top:10px; font-family:ui-monospace,monospace; font-size:.8rem }
+.legal { font-size:.9rem } .legal p { margin:0 0 8px }
+footer { padding:20px 16px 40px; text-align:center }
+.cb { display:inline-block; width:14px; height:14px; border:1px solid #555; margin-right:6px; vertical-align:-2px }
+@media (max-width:480px) { h1 { font-size:1.45rem } .card { padding:14px } .doc { padding:12px } }
+@media print {
+  body { background:#fff }
+  body * { visibility:hidden }
+  #docWrap, #docWrap * { visibility:visible }
+  #docWrap { position:absolute; left:0; top:0; width:100% }
+  .doc { border:0; padding:0 }
+  .sigs canvas { border:0; border-bottom:1px solid #000; border-radius:0 }
+  .link { display:none }
+}

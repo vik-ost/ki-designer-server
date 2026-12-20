@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spendenbescheinigung aus Kontoauszug erstellen – Sammelbestätigung für Vereine | Kassenwart-Kit</title>
+<meta name="claude:search" content="Web-Werkzeug für Vereinskassenwarte: Bank-CSV hochladen und daraus Zuwendungsbestätigungen nach amtlichem Muster als PDF erzeugen, dazu SEPA-Lastschriftdateien für Mitgliedsbeiträge und ein Kassenbericht. Schritt-für-Schritt-Oberfläche im Browser, Daten bleiben lokal; Vollversion per Lizenzschlüssel. Ähnlich einer kleinen Vereinsbuchhaltungs-App.">
+<meta name="description" content="Zuwendungsbestätigungen und Sammelbestätigungen nach amtlichem BMF-Muster direkt aus dem CSV-Kontoauszug (Sparkasse, Volksbank, DKB, ING) erstellen. Läuft im Browser, keine Anmeldung, 5 Bestätigungen kostenlos.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="app">
+<header class="topbar">
+  <a href="index.html" class="brand">Kassenwart-Kit</a>
+  <nav class="small"><a href="index.html">Spendenbescheinigungen</a> · <a href="lastschrift.html">SEPA-Lastschrift</a> <span id="planBadge" class="badge">Kostenlos</span></nav>
+</header>
+
+<main class="wrap">
+  <section class="hero small-hero">
+    <h1>Spendenbescheinigungen für deinen Verein – direkt aus dem Kontoauszug</h1>
+    <p class="lead">CSV vom Vereinskonto laden, Spender prüfen, fertig: Zuwendungs- und Sammelbestätigungen nach amtlichem Muster als PDF.
+      Dazu <a href="lastschrift.html">SEPA-Lastschrift für Mitgliedsbeiträge</a> und Kassenbericht. Ohne Anmeldung – deine Daten bleiben in deinem Browser.
+      <a href="#preise">Preise</a></p>
+  </section>
+  <div class="notice beta" role="note"><strong>BETA-Version.</strong> Bitte jedes Ergebnis vor dem Versand prüfen.
+    Muster nach BMF-Schreiben vom 07.11.2013 (Geldzuwendungen an Vereine nach § 5 Abs. 1 Nr. 9 KStG).
+    Fehler oder Wünsche bitte an <a href="mailto:oster.viktor@googlemail.com">oster.viktor@googlemail.com</a>.</div>
+  <div class="notice warn" role="note">
+    <strong>Wichtiger Hinweis:</strong> Kassenwart-Kit ist ein Hilfsmittel und ersetzt keine Steuerberatung.
+    Für die Richtigkeit der Zuwendungsbestätigungen haftet der ausstellende Verein (§ 10b Abs. 4 EStG).
+    Bitte prüfe jede Bestätigung vor dem Unterschreiben. <strong>Deine Daten verlassen deinen Browser nicht</strong> –
+    die Kontoauszüge werden ausschließlich lokal verarbeitet.
+  </div>
+
+  <!-- Schritt 1 -->
+  <section class="card" id="step1">
+    <h2><span class="num">1</span> Vereinsdaten</h2>
+    <form id="vereinForm" class="grid2" autocomplete="off">
+      <label>Name des Vereins*<input name="name" required placeholder="TSV Musterstadt 1900 e.V."></label>
+      <label>Ort der Ausstellung*<input name="ort" required placeholder="Musterstadt"></label>
+      <label class="span2">Anschrift*<textarea name="anschrift" rows="2" required placeholder="Sportplatzweg 1&#10;12345 Musterstadt"></textarea></label>
+      <label class="span2">Steuerbegünstigte Zwecke* (wie im Bescheid, z. B. „des Sports (§ 52 Abs. 2 Satz 1 Nr. 21 AO)“)
+        <textarea name="zwecke" rows="2" required></textarea></label>
+      <label class="span2">Verwendung (nur falls abweichend – sonst leer lassen, dann werden die Zwecke übernommen)
+        <input name="verwendung"></label>
+      <fieldset class="span2">
+        <legend>Grundlage der Steuerbegünstigung*</legend>
+        <label class="inline"><input type="radio" name="bescheidArt" value="freistellung" checked> Freistellungsbescheid / Anlage zum Körperschaftsteuerbescheid</label>
+        <label class="inline"><input type="radio" name="bescheidArt" value="feststellung60a"> Feststellungsbescheid nach § 60a AO (neu gegründeter Verein)</label>
+      </fieldset>
+      <label>Finanzamt*<input name="finanzamt" required placeholder="Musterstadt"></label>
+      <label>Steuernummer*<input name="steuernummer" required placeholder="12/345/67890"></label>
+      <label>Datum des Bescheids*<input type="date" name="bescheidDatum" required></label>
+      <label id="vzLabel">Letzter Veranlagungszeitraum*<input name="veranlagungszeitraum" placeholder="2021 bis 2023"></label>
+      <label>Unterzeichner/in (Name, Funktion)<input name="unterzeichner" placeholder="Petra Kasse, Kassenwartin"></label>
+      <label class="inline span2"><input type="checkbox" name="beitraegeNichtAbziehbar">
+        Mitgliedsbeiträge unseres Vereins sind steuerlich <strong>nicht</strong> abziehbar
+        (z. B. Sport-, Kultur-Freizeit-, Heimatvereine – § 10b Abs. 1 Satz 8 EStG). Dann werden Beiträge nicht bescheinigt.</label>
+    </form>
+    <div id="vereinWarn"></div>
+    <button id="saveVerein" class="btn">Vereinsdaten speichern</button> <span id="saveMsg" class="muted"></span>
+  </section>
+
+  <!-- Schritt 2 -->
+  <section class="card" id="step2">
+    <h2><span class="num">2</span> Kontoauszug (CSV) laden</h2>
+    <p class="muted">Im Online-Banking die Umsätze des Jahres als <strong>CSV</strong> exportieren (Sparkasse: „CSV-CAMT V2“).
+      Erkannt werden Sparkasse, Volksbank/Raiffeisenbank, DKB, ING und Commerzbank – andere Banken über den Spaltenabgleich.</p>
+    <div id="drop" class="drop" tabindex="0">CSV-Datei hierher ziehen oder <label class="link">auswählen<input type="file" id="file" accept=".csv,.txt,text/csv" hidden></label></div>
+    <p class="muted small">Zum Ausprobieren: <a href="#" data-sample="sparkasse-csv-camt.csv">Sparkasse</a> ·
+      <a href="#" data-sample="volksbank.csv">Volksbank</a> · <a href="#" data-sample="dkb.csv">DKB</a> ·
+      <a href="#" data-sample="ing.csv">ING</a> · <a href="#" data-sample="commerzbank.csv">Commerzbank</a> (fiktive Beispieldaten)</p>
+    <div id="detectInfo"></div>
+    <div id="mappingBox" hidden>
+      <h3>Spaltenabgleich</h3>
+      <p class="muted small">Bitte prüfen, welche Spalte welche Bedeutung hat.</p>
+      <div id="mapping" class="grid3"></div>
+      <button id="applyMapping" class="btn">Spalten übernehmen</button>
+    </div>
+  </section>
+
+  <!-- Schritt 3 -->
+  <section class="card" id="step3" hidden>
+    <h2><span class="num">3</span> Spenden auswählen</h2>
+    <div class="grid3">
+      <label>Zeitraum von<input type="date" id="from"></label>
+      <label>bis<input type="date" id="to"></label>
+      <label>Ausschließen, wenn Name/Zweck enthält (kommagetrennt)<input id="exclude"></label>
+    </div>
+    <p class="muted small">Nur Zahlungseingänge werden berücksichtigt. Spender werden über IBAN und Namen zusammengefasst.</p>
+    <div id="summary" class="summary"></div>
+    <div id="donors"></div>
+  </section>
+
+  <!-- Schritt 4 -->
+  <section class="card" id="step4" hidden>
+    <h2><span class="num">4</span> Bestätigungen erzeugen</h2>
+    <div class="grid3">
+      <label>Ausstellungsdatum<input type="date" id="ausstellDatum"></label>
+      <label>Laufende Nummer beginnt bei<input type="number" id="startNr" min="1" value="1"></label>
+    </div>
+    <label class="inline"><input type="checkbox" id="confirmCheck"> Ich habe Vereinsdaten, Beträge und Spenderadressen geprüft.
+      Mir ist bekannt, dass Kassenwart-Kit keine Steuerberatung ist und der Verein für die Richtigkeit haftet.</label>
+    <div id="genWarn"></div>
+    <p><button id="genZip" class="btn primary">Bestätigungen erzeugen</button>
+      <span id="quota" class="muted"></span></p>
+    <p class="muted small">Die PDFs ausdrucken, unterschreiben und ein Doppel aufbewahren (§ 50 Abs. 7 EStDV).
+      Bei mehreren Bestätigungen gibt es zusätzlich eine Ausstellungsliste (CSV) für eure Unterlagen.</p>
+    <div id="genResult"></div>
+  </section>
+
+  <!-- Kassenbericht -->
+  <section class="card" id="reportBox" hidden>
+    <h2>Kassenbericht <span class="badge">Komplett-Pass</span></h2>
+    <p class="muted small">Alle Ein- und Ausgänge im gewählten Zeitraum, automatisch Kategorien und den vier Tätigkeitsbereichen
+      (ideeller Bereich, Vermögensverwaltung, Zweckbetrieb, wirtschaftlicher Geschäftsbetrieb) zugeordnet. Zuordnung bitte prüfen.</p>
+    <label style="max-width:260px">Anfangsbestand Bankkonto zu Beginn des Zeitraums<input id="opening" placeholder="0,00"></label>
+    <div id="reportSummary"></div>
+    <details><summary>Buchungen und Kategorien anpassen</summary><div id="reportTx"></div></details>
+    <p><button id="reportPdf" class="btn primary">PDF-Export (Komplett-Pass)</button>
+      <span id="reportGate" class="small muted">Die Vorschau ist kostenlos; der PDF-Export für Kassenprüfung und Mitgliederversammlung gehört zum Komplett-Pass.</span></p>
+    <div id="reportResult"></div>
+  </section>
+
+  <!-- Preise & Kauf -->
+  <section class="card" id="preise">
+    <h2>Preise</h2>
+    <div class="price">
+      <div class="card"><h3>Kostenlos</h3><p class="big">0 €</p><p>5 Bestätigungen pro Jahr<br>Lastschrift bis 5 Mitglieder<br>Kassenbericht-Vorschau</p></div>
+      <div class="card"><h3>Saison-Pass</h3><p class="big">39 €</p><p>Endpreis · einmalig, kein Abo<br>unbegrenzt Spendenbescheinigungen<br>12 Monate ab Freischaltung</p>
+        <a class="btn primary" data-buy="saison" href="#">Saison-Pass kaufen</a></div>
+      <div class="card"><h3>Komplett-Pass</h3><p class="big">59 €</p><p>Endpreis · einmalig, kein Abo<br>Spendenbescheinigungen, SEPA-Lastschrift<br>unbegrenzt + Kassenbericht-PDF, 12 Monate</p>
+        <a class="btn primary" data-buy="komplett" href="#">Komplett-Pass kaufen</a></div>
+    </div>
+    <label class="inline consent"><input type="checkbox" id="withdrawConsent"> Ich verlange ausdrücklich, dass der Zugang sofort nach
+      Zahlung freigeschaltet wird, und weiß, dass ich dadurch mein Widerrufsrecht verliere.</label>
+    <p class="small muted">Zahlung über Stripe (öffnet in neuem Tab). Nach der Zahlung zeigt Stripe deinen Lizenzschlüssel an –
+      bitte notieren und unten eintragen. Es gelten die <a href="agb.html">AGB &amp; Widerrufsbelehrung</a>.</p>
+  </section>
+
+  <section class="card" id="license">
+    <h2>Lizenzschlüssel eintragen</h2>
+    <p id="licStatus" class="muted"></p>
+    <div class="row">
+      <input id="licKey" placeholder="KWK-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="Lizenzschlüssel">
+      <button id="licBtn" class="btn">Schlüssel aktivieren</button>
+    </div>
+    <p id="licMsg" role="status"></p>
+    <p class="small muted">Der Pass gilt 12 Monate ab Eingabe in diesem Browser. Der Schlüssel wird nur lokal geprüft, nichts wird übertragen.</p>
+  </section>
+</main>
+
+<footer class="foot wrap small muted">
+  <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="agb.html">AGB &amp; Widerruf</a>
+</footer>
+
+<script src="js/ui.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fflate.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/samples.js"></script>
+<script src="js/core.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/report.js"></script>
+<script src="js/license.js"></script>
+<script src="js/app.js"></script>
+<script src="js/report-ui.js"></script>
+</body>
+</html>

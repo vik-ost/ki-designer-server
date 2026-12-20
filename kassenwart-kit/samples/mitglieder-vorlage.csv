@@ -1,0 +1,5 @@
+Name;IBAN;BIC;Mandatsreferenz;Mandatsdatum;Betrag;Verwendungszweck;Ort;Sequenz
+Erika Mustermann;DE89 3704 0044 0532 0130 00;;M-0001;15.03.2019;60,00;Mitgliedsbeitrag 2027;Musterstadt;RCUR
+Max Mustermann;DE75512108001245126199;SOGEDEFFXXX;M-0002;01.02.2021;60,00;Mitgliedsbeitrag 2027;;RCUR
+Jürgen Weiß;DE91100000000123456789;;M-0003;10.06.2024;30,00;Mitgliedsbeitrag 2027 ermäßigt;;RCUR
+Familie Özdemir;DE68210501700012345678;;M-0004;05.12.2026;120,00;Familienbeitrag 2027;Musterstadt;FRST

@@ -1,0 +1,51 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1d2733;background:#f3f5f8;line-height:1.55;font-size:16px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
+.top{background:#13324d;color:#fff;padding:10px 0}.top .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.top a{color:#dfe9f3;margin-left:12px;text-decoration:none}.top a:hover{text-decoration:underline}
+.badge{background:#1e8449;color:#fff;border-radius:4px;padding:1px 6px;font-size:12px;margin-left:6px}
+.hero h1{font-size:1.7rem;line-height:1.25;margin:24px 0 8px}
+.checks{padding-left:20px}.checks li{margin:4px 0}
+.privacy{background:#e8f6ee;border-left:4px solid #1e8449;padding:10px 12px;border-radius:4px}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:18px 16px;margin:18px auto}
+h2{margin-top:0;font-size:1.35rem}h2 small{font-weight:400;color:#5a6876;font-size:.85rem}
+label{font-weight:600;display:block;margin:6px 0}
+textarea,input[type=text]{width:100%;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid #9aa7b4;border-radius:6px}
+input[type=text]{font-family:inherit;font-size:16px;flex:1;min-width:200px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,.btn,.filebtn{font:inherit;border-radius:6px;padding:10px 16px;border:1px solid #13324d;background:#fff;color:#13324d;cursor:pointer;font-weight:600;display:inline-block;text-decoration:none}
+.primary{background:#c0392b;border-color:#c0392b;color:#fff}
+.ghost{border-style:dashed}
+.filebtn{font-weight:600;margin:0}.filebtn input{display:block;font-size:13px;margin-top:4px;max-width:220px}
+.btn.disabled{background:#c9ced4;border-color:#c9ced4;color:#55606b;cursor:not-allowed;pointer-events:none}
+.msg{min-height:1.2em;margin:6px 0}.msg.err{color:#b03a2e}.msg.ok{color:#1e8449;font-weight:600}
+.scorebox{display:flex;gap:16px;align-items:center;background:#f3f5f8;border-radius:8px;padding:12px;margin:12px 0}
+.score{font-size:2.6rem;font-weight:800;color:#13324d}.score small{font-size:1rem;color:#5a6876}
+.f{border-left:5px solid #bbb;padding:8px 12px;margin:10px 0;background:#fbfcfd;border-radius:4px}
+.f header{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}.f header small{color:#5a6876;width:100%}
+.f p{margin:6px 0}
+.sev{color:#fff;border-radius:3px;padding:1px 7px;font-size:12px;font-weight:700;text-transform:uppercase}
+.sev-hoch{border-color:#c0392b}.sev-hoch .sev{background:#c0392b}
+.sev-mittel{border-color:#b9770e}.sev-mittel .sev{background:#9c640c}
+.sev-niedrig{border-color:#2874a6}.sev-niedrig .sev{background:#2874a6}
+.sev-info{border-color:#7f8c8d}.sev-info .sev{background:#5f6a6a}
+.locked{color:#5a6876;font-size:.92rem}
+.ev code{font-size:12px;word-break:break-all;background:#eef1f4;padding:1px 3px}
+.guide{background:#eef7f1;border-radius:6px;padding:8px 12px;margin-top:8px}.guide ol{padding-left:20px;margin:6px 0}
+.cta{background:#fff6e5;border:1px solid #f0c36d;border-radius:6px;padding:10px 12px}
+.okline{color:#1e8449;font-weight:600}
+.offer{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:720px){.offer{grid-template-columns:1.2fr 1fr}}
+.price{font-size:2rem;font-weight:800;margin:0}.price small{font-size:.9rem;font-weight:400;color:#5a6876;display:block}
+.buybox{background:#f3f5f8;border-radius:8px;padding:12px}
+.agree{font-weight:400;display:flex;gap:8px;align-items:flex-start}.agree input{margin-top:5px;width:20px;height:20px;flex:none}
+.small{font-size:.85rem;color:#4a5866}
+.buybox .btn{width:100%;text-align:center;font-size:1.05rem;margin:6px 0}
+.sr{position:absolute;left:-999px}
+.legal{font-size:.9rem}.legal h2{font-size:1.15rem}
+.foot{text-align:center;padding:20px 16px 40px;color:#4a5866}.foot a{color:#13324d}
+a{color:#1a5a8a}
+details.howto{background:#f3f5f8;padding:8px 12px;border-radius:6px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:600}
+@media print{.top,#kaufen,#faq,.legal,.foot,.row,#src,label[for=src],.howto,.actions{display:none!important}.card{box-shadow:none}}

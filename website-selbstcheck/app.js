@@ -1,0 +1,129 @@
+(function () {
+  'use strict';
+  var STORE_KEY = 'wsc_unlock_v1';
+  var guides = null;      // entschlüsselte Pro-Anleitungen
+  var lastResult = null;
+  var SEV_LABEL = { hoch: 'hoch', mittel: 'mittel', niedrig: 'niedrig', info: 'Info' };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function norm(c) { return String(c || '').trim().toUpperCase().replace(/\s+/g, ''); }
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* Sandbox */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  async function unlock(code, silent) {
+    var msg = $('unlockMsg');
+    code = norm(code);
+    if (!code) { if (!silent) msg.textContent = 'Bitte Code eingeben.'; return false; }
+    var P = window.WSC_PRO;
+    try {
+      if (!window.crypto || !crypto.subtle) throw new Error('nocrypto');
+      var enc = new TextEncoder();
+      var h = hex(await crypto.subtle.digest('SHA-256', enc.encode('wsc-v1:' + code)));
+      if (h !== P.hash) { if (!silent) { msg.textContent = 'Der Code ist nicht gültig. Bitte genau so eingeben, wie er nach der Zahlung angezeigt wurde.'; msg.className = 'msg err'; } return false; }
+      if (!silent) { msg.textContent = 'Code korrekt, Inhalte werden entschlüsselt…'; msg.className = 'msg'; }
+      var base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']);
+      var key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(P.salt), iterations: P.iter, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(P.iv) }, key, b64(P.ct));
+      guides = JSON.parse(new TextDecoder().decode(plain));
+    } catch (e) {
+      if (!silent) { msg.textContent = 'Freischaltung fehlgeschlagen. Bitte aktuellen Browser verwenden (Chrome, Firefox, Safari, Edge).'; msg.className = 'msg err'; }
+      return false;
+    }
+    store(STORE_KEY, code);
+    document.body.classList.add('pro');
+    msg.textContent = 'Pro ist freigeschaltet. Fundstellen, Schritt-für-Schritt-Anleitungen und der Bericht sind jetzt sichtbar.';
+    msg.className = 'msg ok';
+    $('proBadge').hidden = false;
+    renderGeneral();
+    if (lastResult) render(lastResult);
+    return true;
+  }
+
+  function renderGeneral() {
+    var g = guides && guides._allgemein;
+    $('general').innerHTML = g ? '<h3>' + esc(g.t) + '</h3><ul>' + g.s.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '';
+  }
+
+  function render(r) {
+    lastResult = r;
+    var out = $('result');
+    var pro = !!guides;
+    var html = '<div class="scorebox"><div class="score">' + r.score + '<small>/100</small></div><div>' +
+      '<b>' + r.findings.filter(function (f) { return f.sev !== 'info'; }).length + ' Auffälligkeit(en)</b><br>' +
+      r.stats.hoch + ' hoch · ' + r.stats.mittel + ' mittel · ' + r.stats.niedrig + ' niedrig · ' + r.stats.info + ' Info</div></div>';
+    if (!r.findings.length) html += '<p class="okline">Im Quelltext wurden keine der geprüften Auffälligkeiten gefunden. Prüfen Sie trotzdem die Punkte unter „Was ein Check nicht findet“.</p>';
+    r.findings.forEach(function (f) {
+      html += '<article class="f sev-' + f.sev + '"><header><span class="sev">' + SEV_LABEL[f.sev] + '</span> <b>' + esc(f.title) + '</b>' +
+        '<small>' + esc(f.cat) + '</small></header><p>' + esc(f.detail) + '</p>';
+      if (pro) {
+        if (f.ev.length) html += '<details><summary>Fundstellen (' + f.ev.length + ')</summary><ul class="ev">' +
+          f.ev.slice(0, 12).map(function (e) { return '<li><code>' + esc(e) + '</code></li>'; }).join('') + '</ul></details>';
+        var g = guides[f.id];
+        if (g) html += '<div class="guide"><b>So beheben Sie das: ' + esc(g.t) + '</b><ol>' +
+          g.s.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>';
+      } else if (f.sev !== 'info') {
+        html += '<p class="locked">🔒 Fundstellen und Schritt-für-Schritt-Anleitung in der Pro-Version</p>';
+      }
+      html += '</article>';
+    });
+    if (pro) html += '<div class="actions"><button type="button" id="btnReport">Bericht als Text erzeugen</button> <button type="button" id="btnPrint">Drucken / als PDF speichern</button></div><textarea id="reportText" hidden readonly rows="10" aria-label="Bericht als Text"></textarea>';
+    else html += '<p class="cta">Mit <b>Pro</b> sehen Sie, <b>wo genau</b> im Code das Problem steckt, und bekommen <b>Schritt-für-Schritt-Anleitungen</b> (auch für WordPress) sowie einen Bericht. <a href="#kaufen">Pro freischalten</a></p>';
+    out.innerHTML = html;
+    out.hidden = false;
+    if (pro) {
+      $('btnReport').addEventListener('click', makeReport);
+      $('btnPrint').addEventListener('click', function () { try { window.print(); } catch (e) { makeReport(); } });
+    }
+  }
+
+  function makeReport() {
+    var r = lastResult; if (!r) return;
+    var lines = ['WEBSITE-SELBSTCHECK – technischer Bericht', 'Datum: ' + new Date().toLocaleString('de-DE'),
+      'Score: ' + r.score + '/100 (' + r.stats.hoch + ' hoch, ' + r.stats.mittel + ' mittel, ' + r.stats.niedrig + ' niedrig)', ''];
+    r.findings.forEach(function (f, i) {
+      lines.push((i + 1) + '. [' + f.sev.toUpperCase() + '] ' + f.title, '   ' + f.detail);
+      f.ev.slice(0, 5).forEach(function (e) { lines.push('   - ' + e); });
+      var g = guides && guides[f.id]; if (g) { lines.push('   Lösung: ' + g.t); g.s.forEach(function (s) { lines.push('   • ' + s); }); }
+      lines.push('');
+    });
+    lines.push('Hinweis: Nur technische Befunde aus dem Quelltext, keine Rechtsberatung.');
+    var ta = $('reportText'); ta.value = lines.join('\n'); ta.hidden = false; ta.focus(); ta.select();
+    try { if (navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(function () {}); } catch (e) { /* ignorieren */ }
+  }
+
+  function run() {
+    var src = $('src').value;
+    var m = $('checkMsg');
+    if (!src.trim()) { m.textContent = 'Bitte zuerst den Quelltext einfügen oder eine HTML-Datei wählen.'; m.className = 'msg err'; return; }
+    if (!/<(html|head|body|div|a|script|link|img)\b/i.test(src)) { m.textContent = 'Das sieht nicht nach HTML-Quelltext aus. Anleitung siehe oben.'; m.className = 'msg err'; return; }
+    m.textContent = ''; m.className = 'msg';
+    render(window.WebsiteCheck.check(src));
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    $('btnCheck').addEventListener('click', run);
+    $('btnDemo').addEventListener('click', function () { $('src').value = document.getElementById('demoSrc').value.trim(); run(); });
+    $('file').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      if (f.size > 3 * 1024 * 1024) { $('checkMsg').textContent = 'Datei zu groß (max. 3 MB).'; return; }
+      var rd = new FileReader(); rd.onload = function () { $('src').value = rd.result; run(); }; rd.readAsText(f);
+    });
+    $('btnUnlock').addEventListener('click', function () { unlock($('code').value); });
+    $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock($('code').value); });
+    var agree = $('agree'), buy = $('buyLink');
+    function syncBuy() {
+      if (agree.checked) { buy.setAttribute('href', buy.getAttribute('data-href')); buy.removeAttribute('aria-disabled'); buy.classList.remove('disabled'); }
+      else { buy.removeAttribute('href'); buy.setAttribute('aria-disabled', 'true'); buy.classList.add('disabled'); }
+    }
+    agree.addEventListener('change', syncBuy); syncBuy();
+    // Code aus URL-Fragment (#code=…) – optional, falls Stripe auf diese Seite weiterleitet
+    var m = /[#&]code=([A-Za-z0-9-]+)/.exec(location.hash || '');
+    var saved = (m && m[1]) || load(STORE_KEY);
+    if (saved) unlock(saved, true);
+  });
+})();

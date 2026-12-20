@@ -1,0 +1,28 @@
+Umsatzanzeige;Datei erstellt am: 31.12.2026 10:00
+;Letztes Update: aktuell
+
+IBAN;DE02 1203 0000 0000 2020 51
+Kontoname;Girokonto
+Bank;ING
+Kunde;TSV Musterstadt e.V.
+Zeitraum;01.01.2025 - 31.12.2026
+Saldo;2.345,67;EUR
+
+Sortierung;Datum absteigend
+
+In der CSV-Datei finden Sie alle bereits gebuchten Umsätze.
+
+Buchung;Wertstellungsdatum;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Saldo;Währung;Betrag;Währung
+20.12.2025;20.12.2025;Hans Alt;Gutschrift;Spende 2025;2.345,67;EUR;30,00;EUR
+01.12.2026;01.12.2026;Erika Mustermann;Gutschrift;Spende Jugendarbeit;2.345,67;EUR;50,00;EUR
+11.11.2026;11.11.2026;Jürgen Weiß;Gutschrift;Weihnachtsspende;2.345,67;EUR;100,00;EUR
+30.09.2026;30.09.2026;Sparkasse Musterstadt;Gutschrift;Zinsen 3. Quartal;2.345,67;EUR;0,42;EUR
+04.07.2026;04.07.2026;Familie Özdemir;Gutschrift;Spende;2.345,67;EUR;25,00;EUR
+01.06.2026;01.06.2026;Jürgen Weiß;Gutschrift;Spende fuer neue Tore;2.345,67;EUR;1.234,56;EUR
+15.05.2026;15.05.2026;MUSTERMANN, ERIKA;Gutschrift;Spende Jugendarbeit;2.345,67;EUR;50,00;EUR
+10.04.2026;10.04.2026;Sportartikel Müller;Lastschrift;Rechnung 4711 Trikots;2.345,67;EUR;-389,90;EUR
+02.04.2026;02.04.2026;Bäckerei Groß GmbH;Gutschrift;Spende Sommerfest;2.345,67;EUR;250,00;EUR
+20.03.2026;20.03.2026;Stadtkasse Musterstadt;Gutschrift;Zuschuss Vereinsförderung 2026;2.345,67;EUR;400,00;EUR
+15.03.2026;15.03.2026;Erika Mustermann;Gutschrift;Spende Jugendarbeit;2.345,67;EUR;50,00;EUR
+03.02.2026;03.02.2026;Max Mustermann;Gutschrift;Mitgliedsbeitrag 2026;2.345,67;EUR;60,00;EUR
+15.01.2026;15.01.2026;Erika Mustermann;Gutschrift;Spende Jugendarbeit;2.345,67;EUR;50,00;EUR

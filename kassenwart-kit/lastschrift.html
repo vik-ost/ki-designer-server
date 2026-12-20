@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEPA-Lastschrift für Mitgliedsbeiträge erstellen (pain.008) – Kassenwart-Kit</title>
+<meta name="description" content="Mitgliedsbeiträge per SEPA-Lastschrift einziehen: Mitgliederliste (CSV/Excel) laden, Sammellastschrift-Datei im aktuellen Format pain.008.001.08 erzeugen und im Online-Banking hochladen. Läuft im Browser.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="app">
+<header class="topbar">
+  <a href="index.html" class="brand">Kassenwart-Kit</a>
+  <nav class="small"><a href="index.html">Spendenbescheinigungen</a> · <a href="lastschrift.html">SEPA-Lastschrift</a> <span id="planBadge" class="badge">Kostenlos</span></nav>
+</header>
+<main class="wrap">
+  <div class="notice beta" role="note"><strong>BETA-Version.</strong> Bitte die Datei vor dem Einreichen prüfen; im Online-Banking erscheint vor der Freigabe eine Übersicht.
+    Fehler bitte an <a href="mailto:oster.viktor@googlemail.com">oster.viktor@googlemail.com</a>.</div>
+  <div class="notice warn" role="note">
+    <strong>Hinweis:</strong> Die Lastschrift-Datei wird in deinem Browser erzeugt – Mitgliederdaten und IBANs verlassen dein Gerät nicht.
+    Voraussetzungen: Gläubiger-ID (Bundesbank), Inkasso-Vereinbarung mit eurer Bank und unterschriebene SEPA-Mandate.
+    Mitglieder sind vor dem Einzug zu informieren (Vorabankündigung, i. d. R. 14 Tage, sofern nichts anderes vereinbart).
+    Kassenwart-Kit ersetzt keine Prüfung durch die Bank; Verantwortung für die Einzüge trägt der Verein.
+  </div>
+
+  <section class="card">
+    <h2><span class="num">1</span> Vereinskonto</h2>
+    <form id="credForm" class="grid2" autocomplete="off">
+      <label>Name des Vereins (Zahlungsempfänger)*<input name="name" required></label>
+      <label>Gläubiger-Identifikationsnummer*<input name="ci" placeholder="DE98ZZZ09999999999" required></label>
+      <label>IBAN des Vereinskontos*<input name="iban" required></label>
+      <label>BIC (optional)<input name="bic"></label>
+      <label>Fälligkeitsdatum (Einzugstag)*<input type="date" name="date" required></label>
+      <label>Standard-Verwendungszweck<input name="purpose" placeholder="Mitgliedsbeitrag 2027"></label>
+    </form>
+    <button id="saveCred" class="btn">Speichern</button> <span id="credMsg" class="muted small"></span>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span> Mitgliederliste laden</h2>
+    <p class="muted small">CSV mit den Spalten <code>Name; IBAN; BIC; Mandatsreferenz; Mandatsdatum; Betrag; Verwendungszweck; Ort; Sequenz</code>
+      (BIC, Zweck, Ort und Sequenz optional; Sequenz Standard = RCUR). Aus Excel: „Speichern unter → CSV (Trennzeichen-getrennt)“.
+      <a href="samples/mitglieder-vorlage.csv" target="_blank" rel="noopener">Vorlage öffnen</a></p>
+    <div id="drop" class="drop" tabindex="0">CSV hierher ziehen oder <label class="link">auswählen<input type="file" id="file" accept=".csv,.txt" hidden></label>
+      · <a href="#" id="sample">Beispiel laden</a></div>
+    <div id="loadMsg"></div>
+  </section>
+
+  <section class="card" id="listBox" hidden>
+    <h2><span class="num">3</span> Lastschriften prüfen</h2>
+    <div id="sumBox" class="summary"></div>
+    <div id="list"></div>
+    <div id="genErr"></div>
+    <p><button id="gen" class="btn primary">SEPA-Datei (pain.008) erzeugen</button> <span id="gate" class="small muted"></span></p>
+    <div id="genResult"></div>
+    <div id="xmlBox" hidden><label>XML zum Kopieren (falls das Öffnen im neuen Tab nicht klappt: alles markieren, kopieren, als .xml speichern)
+      <textarea id="xmlOut" rows="6" readonly></textarea></label></div>
+    <p class="muted small">Die XML-Datei im Online-Banking unter „Sammellastschrift / SEPA-Datei hochladen“ einreichen (Bezeichnung je Bank unterschiedlich).
+      Format: pain.008.001.08 (ISO 20022, SEPA Core) – das seit 2025/2026 von deutschen Banken erwartete Format.</p>
+  </section>
+
+  <section class="card" id="license">
+    <h2>Komplett-Pass</h2>
+    <p class="small">Kostenlos: Lastschrift-Dateien mit bis zu 5 Mitgliedern. <strong>Komplett-Pass 59 € (Endpreis, einmalig, 12 Monate, kein Abo)</strong>:
+      unbegrenzt Lastschriften, Kassenbericht-PDF und Spendenbescheinigungen.</p>
+    <label class="inline consent"><input type="checkbox" id="withdrawConsent"> Ich verlange ausdrücklich, dass der Zugang sofort nach
+      Zahlung freigeschaltet wird, und weiß, dass ich dadurch mein Widerrufsrecht verliere.</label>
+    <p><a class="btn primary" data-buy="komplett" href="#">Komplett-Pass kaufen (Stripe)</a></p>
+    <p id="licStatus" class="muted"></p>
+    <div class="row"><input id="licKey" placeholder="KWK-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="Lizenzschlüssel"><button id="licBtn" class="btn">Schlüssel aktivieren</button></div>
+    <p id="licMsg" role="status"></p>
+  </section>
+</main>
+<footer class="foot wrap small muted"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="agb.html">AGB &amp; Widerruf</a></footer>
+<script src="js/ui.js"></script>
+<script src="js/config.js"></script>
+<script src="js/samples.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sepa.js"></script>
+<script src="js/license.js"></script>
+<script src="js/lastschrift.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparkasse CSV-Export zu Spendenbescheinigungen – so geht’s</title>
+<meta name="description" content="Umsätze im Sparkassen-Online-Banking als CSV-CAMT exportieren und daraus Zuwendungsbestätigungen für Vereinsspender erstellen.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="topbar"><a href="../index.html" class="brand">Kassenwart-Kit</a><a class="btn primary small" href="../index.html">Tool starten</a></header>
+<main class="wrap article">
+<p class="small muted">Ratgeber (Beta)</p>
+<h1>Vom Sparkassen-CSV zur Spendenbescheinigung</h1>
+<p>Fast jeder Vereinskassenwart kennt es: Im Januar wollen die Spender ihre Bestätigungen, und alles, was man hat,
+ist der Kontoauszug. Mit dem CSV-Export der Sparkasse lässt sich das in wenigen Minuten erledigen.</p>
+<h2>1. Umsätze exportieren</h2>
+<ol><li>Im Online-Banking der Sparkasse das Vereinskonto öffnen und die Umsatzübersicht aufrufen.</li>
+<li>Den Zeitraum auf das Spendenjahr setzen (z. B. 01.01. bis 31.12.).</li>
+<li>Export wählen und das Format <strong>„CSV-CAMT V2“</strong> (oder „CSV-CAMT“) nehmen. Excel-Formate oder PDF sind ungeeignet.</li></ol>
+<p class="small muted">Hinweis: Menünamen unterscheiden sich je nach Sparkasse und App-Version leicht.</p>
+<h2>2. Was in der Datei steht</h2>
+<p>Die Datei ist durch Semikolon getrennt und enthält u. a. die Spalten <em>Buchungstag</em>, <em>Verwendungszweck</em>,
+<em>Beguenstigter/Zahlungspflichtiger</em>, <em>Kontonummer/IBAN</em> und <em>Betrag</em>. Eingänge haben einen positiven Betrag,
+das Komma ist Dezimaltrennzeichen. Umlaute sind oft in Windows-Zeichensatz gespeichert – deshalb sieht die Datei in Excel
+manchmal „kaputt“ aus. Kassenwart-Kit erkennt das automatisch.</p>
+<h2>3. Spenden auswählen</h2>
+<ul><li>Nur Eingänge berücksichtigen.</li>
+<li>Zuschüsse der Stadt, Zinsen oder Rückerstattungen ausschließen – das sind keine Zuwendungen.</li>
+<li>Zahlungen derselben Person zusammenfassen (über IBAN und Namen).</li></ul>
+<h2>4. Bestätigungen erzeugen</h2>
+<p>Für eine einzelne Zahlung entsteht eine Einzelbestätigung, für mehrere eine Sammelbestätigung mit Anlage.
+Die Spenderadresse steht nicht im Kontoauszug – sie muss einmal ergänzt werden (Kassenwart-Kit merkt sie sich lokal fürs nächste Jahr).</p>
+<h2>Datenschutz</h2>
+<p>Kontoauszüge enthalten personenbezogene Daten der Spender. Kassenwart-Kit verarbeitet die Datei ausschließlich im Browser;
+es gibt keinen Upload auf einen Server.</p>
+<div class="notice warn small">Dieser Ratgeber ersetzt keine Steuerberatung. Stand: Dezember 2026. Maßgeblich sind die jeweils aktuellen BMF-Muster
+(Formular-Management-System der Bundesfinanzverwaltung, Ordner „Steuerformulare“ → „Gemeinnützigkeit“).</div>
+<p><a class="btn primary" href="../index.html">Jetzt Bestätigungen aus dem Kontoauszug erstellen</a></p>
+</main>
+<footer class="foot wrap small muted"><a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a></footer>
+</body>
+</html>

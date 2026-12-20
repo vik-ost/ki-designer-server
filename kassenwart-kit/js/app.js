@@ -1,0 +1,308 @@
+/* Kassenwart-Kit – Oberfläche. Alles läuft lokal im Browser. */
+(function () {
+  'use strict';
+  const KK = window.KK, KKPdf = window.KKPdf, CFG = window.KK_CONFIG;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const todayIso = () => new Date().toISOString().slice(0, 10);
+
+  // ------------------------------------------------------------ Speicher (localStorage mit try/catch)
+  const store = window.KKUI.store;
+  const notify = window.KKUI.notify;
+
+  // ------------------------------------------------------------ Zustand
+  const S = {
+    verein: store.get('kk.verein', {}),
+    addresses: store.get('kk.addresses', {}),
+    rows: null, det: null, txs: [], groups: [],
+    sel: {},       // txId -> bool
+    art: {},       // txId -> 'Geldzuwendung' | 'Mitgliedsbeitrag'
+    verzicht: {},  // txId -> bool
+    donor: {},     // donorKey -> {include, name, address, mode}
+  };
+
+  // ------------------------------------------------------------ Schritt 1: Vereinsdaten
+  const form = $('#vereinForm');
+  function fillForm() {
+    const v = S.verein;
+    for (const el of form.elements) {
+      if (!el.name || !(el.name in v)) continue;
+      if (el.type === 'checkbox') el.checked = !!v[el.name];
+      else if (el.type === 'radio') el.checked = el.value === v[el.name];
+      else el.value = v[el.name];
+    }
+    toggleVz();
+  }
+  function readForm() {
+    const v = {};
+    for (const el of form.elements) {
+      if (!el.name) continue;
+      if (el.type === 'checkbox') v[el.name] = el.checked;
+      else if (el.type === 'radio') { if (el.checked) v[el.name] = el.value; }
+      else v[el.name] = el.value.trim();
+    }
+    return v;
+  }
+  function toggleVz() { $('#vzLabel').hidden = (readForm().bescheidArt === 'feststellung60a'); }
+  function showVereinWarnings() {
+    const w = KK.vereinWarnings(S.verein, todayIso());
+    $('#vereinWarn').innerHTML = w.length ? '<ul class="warnlist">' + w.map((x) => `<li>${esc(x)}</li>`).join('') + '</ul>' : '';
+    return w;
+  }
+  form.addEventListener('change', toggleVz);
+  $('#saveVerein').addEventListener('click', (e) => {
+    e.preventDefault();
+    S.verein = readForm();
+    const ok = store.set('kk.verein', S.verein);
+    $('#saveMsg').textContent = ok ? 'Gespeichert (nur in diesem Browser).' : 'Konnte nicht dauerhaft speichern (privater Modus?) – Daten gelten bis zum Schließen.';
+    showVereinWarnings();
+    renderDonors();
+  });
+
+  // ------------------------------------------------------------ Schritt 2: CSV
+  async function loadBytes(bytes, label) {
+    const { text, encoding } = KK.decodeBytes(bytes);
+    S.rows = KK.parseCSV(text);
+    S.det = KK.detectBank(S.rows);
+    const bank = S.det.bank ? S.det.bank.name : 'unbekannte Bank';
+    $('#detectInfo').innerHTML = `<p class="ok">Datei <strong>${esc(label)}</strong> geladen (${encoding}, ${S.rows.length} Zeilen).
+      Erkannt: <strong>${esc(bank)}</strong>.</p>`;
+    renderMapping();
+    if (S.det.bank && KK.mappingComplete(S.det.mapping) && S.det.bank.id !== 'commerzbank') applyMapping();
+  }
+  function renderMapping() {
+    const headers = S.rows[S.det.headerIndex] || [];
+    const opts = (sel) => '<option value="-1">– keine –</option>' + headers.map((h, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(h || 'Spalte ' + (i + 1))}</option>`).join('');
+    $('#mapping').innerHTML = KK.FIELDS.map((f) => `<label>${esc(KK.FIELD_LABELS[f])}<select data-field="${f}">${opts(S.det.mapping[f])}</select></label>`).join('') +
+      `<label>Kopfzeile ist Zeile<input type="number" id="headerRow" min="1" value="${S.det.headerIndex + 1}"></label>`;
+    $('#mappingBox').hidden = false;
+  }
+  function applyMapping() {
+    $$('#mapping select').forEach((s) => { S.det.mapping[s.dataset.field] = Number(s.value); });
+    const hr = Number(($('#headerRow') || {}).value || 1) - 1;
+    if (hr !== S.det.headerIndex) { S.det.headerIndex = hr; renderMapping(); }
+    if (!KK.mappingComplete(S.det.mapping)) { notify('Bitte mindestens Datum, Betrag und Name oder IBAN zuordnen.', 'warn'); return; }
+    S.txs = KK.extractTransactions(S.rows, S.det);
+    if (!S.txs.length) { notify('Keine Buchungen gefunden. Bitte Spaltenabgleich prüfen.', 'warn'); return; }
+    S.txs.forEach((t) => {
+      if (!(t.id in S.art)) S.art[t.id] = KK.suggestArt(t.purpose);
+      if (!(t.id in S.sel)) S.sel[t.id] = !(S.verein.beitraegeNichtAbziehbar && S.art[t.id] === 'Mitgliedsbeitrag');
+    });
+    initPeriod();
+    $('#step3').hidden = false; $('#step4').hidden = false;
+    refresh();
+    if (window.KKReportUi) window.KKReportUi.onData();
+    $('#step3').scrollIntoView({ behavior: 'smooth' });
+  }
+  $('#applyMapping').addEventListener('click', applyMapping);
+  $('#file').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    loadBytes(new Uint8Array(await f.arrayBuffer()), f.name);
+  });
+  const drop = $('#drop');
+  ['dragover', 'dragenter'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('over')));
+  drop.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    const f = e.dataTransfer.files[0]; if (f) loadBytes(new Uint8Array(await f.arrayBuffer()), f.name);
+  });
+  $$('[data-sample]').forEach((a) => a.addEventListener('click', async (e) => {
+    e.preventDefault();
+    try {
+      loadBytes(window.KK_sampleBytes(a.dataset.sample), a.dataset.sample);
+    } catch (err) { notify('Beispieldatei konnte nicht geladen werden.', 'warn'); }
+  }));
+
+  // ------------------------------------------------------------ Schritt 3: Filter & Spender
+  function initPeriod() {
+    if ($('#from').value) return;
+    const now = new Date();
+    const y = now.getMonth() < 6 ? now.getFullYear() - 1 : now.getFullYear();
+    $('#from').value = `${y}-01-01`; $('#to').value = `${y}-12-31`;
+    $('#exclude').value = KK.DEFAULT_EXCLUDE.join(', ');
+    $('#ausstellDatum').value = todayIso();
+  }
+  ['#from', '#to', '#exclude'].forEach((s) => $(s).addEventListener('change', () => { refresh(); if (window.KKReportUi) window.KKReportUi.onData(); }));
+
+  function refresh() {
+    const filtered = KK.filterTransactions(S.txs, { from: $('#from').value || null, to: $('#to').value || null,
+      exclude: $('#exclude').value.split(',') });
+    S.groups = KK.groupByDonor(filtered.map((t) => Object.assign({}, t)));
+    S.groups.forEach((g) => {
+      if (!S.donor[g.key]) {
+        const saved = S.addresses[g.key] || {};
+        S.donor[g.key] = { include: true, name: saved.name || g.name, address: saved.address || '', mode: 'auto' };
+      }
+    });
+    renderDonors();
+  }
+
+  function selectedTxs(g) { return g.txs.filter((t) => S.sel[t.id]); }
+  function docsFor(g) {
+    const d = S.donor[g.key]; const txs = selectedTxs(g);
+    if (!d || !d.include || !txs.length) return [];
+    if (d.mode === 'einzeln' || (d.mode === 'auto' && txs.length === 1)) return txs.map((t) => ({ type: 'einzel', txs: [t] }));
+    return [{ type: 'sammel', txs }];
+  }
+
+  function renderDonors() {
+    if (!S.groups.length) { $('#donors').innerHTML = '<p class="muted">Keine passenden Zahlungseingänge im Zeitraum.</p>'; updateSummary(); return; }
+    const noBeitrag = !!S.verein.beitraegeNichtAbziehbar;
+    $('#donors').innerHTML = S.groups.map((g, gi) => {
+      const d = S.donor[g.key];
+      const rows = g.txs.map((t) => {
+        const beitragWarn = noBeitrag && S.art[t.id] === 'Mitgliedsbeitrag';
+        return `<tr class="${beitragWarn ? 'bad' : ''}">
+          <td><input type="checkbox" data-tx="${t.id}" ${S.sel[t.id] ? 'checked' : ''}></td>
+          <td>${KK.formatDateDE(t.date)}</td><td class="purpose">${esc(t.purpose)}</td>
+          <td class="num">${KK.formatEuro(t.amount)}</td>
+          <td><select data-art="${t.id}"><option ${S.art[t.id] === 'Geldzuwendung' ? 'selected' : ''}>Geldzuwendung</option>
+            <option ${S.art[t.id] === 'Mitgliedsbeitrag' ? 'selected' : ''}>Mitgliedsbeitrag</option></select></td>
+          <td><label class="inline small"><input type="checkbox" data-verzicht="${t.id}" ${S.verzicht[t.id] ? 'checked' : ''}> Verzicht</label></td></tr>`;
+      }).join('');
+      const sum = KK.round2(selectedTxs(g).reduce((s, t) => s + t.amount, 0));
+      return `<details class="donor" ${gi < 3 ? 'open' : ''} data-key="${esc(g.key)}">
+        <summary><input type="checkbox" data-include="${esc(g.key)}" ${d.include ? 'checked' : ''}>
+          <strong>${esc(d.name)}</strong> <span class="muted">${g.iban ? esc(g.iban) : ''}</span>
+          <span class="right">${selectedTxs(g).length} Buchung(en) · ${KK.formatEuro(sum)} ${d.address ? '' : '<span class="tag">Adresse fehlt</span>'}</span></summary>
+        <div class="grid3">
+          <label>Name des Zuwendenden<input data-name="${esc(g.key)}" value="${esc(d.name)}"></label>
+          <label>Anschrift (Straße, PLZ Ort)<textarea rows="2" data-address="${esc(g.key)}">${esc(d.address)}</textarea></label>
+          <label>Art der Bestätigung<select data-mode="${esc(g.key)}">
+            <option value="auto" ${d.mode === 'auto' ? 'selected' : ''}>Automatisch (1 Buchung = Einzel, mehrere = Sammel)</option>
+            <option value="sammel" ${d.mode === 'sammel' ? 'selected' : ''}>Sammelbestätigung</option>
+            <option value="einzeln" ${d.mode === 'einzeln' ? 'selected' : ''}>Je Buchung eine Einzelbestätigung</option></select></label>
+        </div>
+        <table class="tx"><thead><tr><th></th><th>Datum</th><th>Verwendungszweck</th><th>Betrag</th><th>Art</th><th>Aufwandsverzicht</th></tr></thead><tbody>${rows}</tbody></table>
+        <p><button class="btn small" data-single="${esc(g.key)}">Nur diese(n) Spender als PDF</button></p>
+      </details>`;
+    }).join('');
+    updateSummary();
+  }
+
+  function updateSummary() {
+    const docs = S.groups.reduce((n, g) => n + docsFor(g).length, 0);
+    const donors = S.groups.filter((g) => docsFor(g).length).length;
+    const sum = S.groups.reduce((s, g) => s + (S.donor[g.key] && S.donor[g.key].include ? selectedTxs(g).reduce((a, t) => a + t.amount, 0) : 0), 0);
+    $('#summary').innerHTML = `<strong>${donors}</strong> Spender · <strong>${docs}</strong> Bestätigung(en) · Summe <strong>${KK.formatEuro(KK.round2(sum))}</strong>`;
+    updateQuota();
+  }
+
+  const donorsEl = $('#donors');
+  donorsEl.addEventListener('change', (e) => {
+    const t = e.target, ds = t.dataset;
+    if (ds.tx) S.sel[ds.tx] = t.checked;
+    else if (ds.art) S.art[ds.art] = t.value;
+    else if (ds.verzicht) S.verzicht[ds.verzicht] = t.checked;
+    else if (ds.include) S.donor[ds.include].include = t.checked;
+    else if (ds.mode) S.donor[ds.mode].mode = t.value;
+    else if (ds.name || ds.address) {
+      const key = ds.name || ds.address, d = S.donor[key];
+      if (ds.name) d.name = t.value.trim(); else d.address = t.value.trim();
+      S.addresses[key] = { name: d.name, address: d.address };
+      store.set('kk.addresses', S.addresses);
+      // Kein Neuaufbau der Liste (sonst springt der Cursor) – nur Kopfzeile aktualisieren
+      const det = t.closest('details.donor');
+      if (det) {
+        det.querySelector('summary strong').textContent = d.name;
+        const tag = det.querySelector('summary .tag');
+        if (tag) tag.hidden = !!d.address;
+      }
+      return;
+    } else return;
+    const open = $$('details.donor[open]').map((x) => x.dataset.key);
+    renderDonors();
+    $$('details.donor').forEach((x) => { x.open = open.includes(x.dataset.key); });
+  });
+  donorsEl.addEventListener('click', (e) => {
+    if (e.target.dataset.include) e.stopPropagation();
+    if (e.target.dataset.single) { e.preventDefault(); generate([S.groups.find((g) => g.key === e.target.dataset.single)]); }
+  });
+
+  // ------------------------------------------------------------ Schritt 4: Erzeugen
+  const hasLicense = () => window.KKLicense.has();
+  function usage() { const u = store.get('kk.usage', {}); return u[new Date().getFullYear()] || 0; }
+  function addUsage(n) { const u = store.get('kk.usage', {}); const y = new Date().getFullYear(); u[y] = (u[y] || 0) + n; store.set('kk.usage', u); }
+  function updateQuota() {
+    $('#quota').textContent = hasLicense() ? 'Pass aktiv – unbegrenzt.' : `Kostenlos genutzt: ${usage()} von ${CFG.FREE_LIMIT} in diesem Jahr.`;
+    if (window.KKReportUi) window.KKReportUi.refreshGate();
+  }
+
+  function validate(groups) {
+    const errs = [];
+    S.verein = readForm();
+    KK.vereinWarnings(S.verein, $('#ausstellDatum').value || todayIso()).forEach((w) => errs.push(w));
+    if (!$('#confirmCheck').checked) errs.push('Bitte die Prüfbestätigung ankreuzen.');
+    const from = $('#from').value, to = $('#to').value;
+    for (const g of groups) {
+      const d = S.donor[g.key];
+      if (!docsFor(g).length) continue;
+      if (!d.address) errs.push(`Anschrift fehlt bei: ${d.name}`);
+      if (S.verein.beitraegeNichtAbziehbar && selectedTxs(g).some((t) => S.art[t.id] === 'Mitgliedsbeitrag'))
+        errs.push(`${d.name}: Mitgliedsbeiträge sind bei eurem Verein nicht abziehbar – bitte abwählen.`);
+    }
+    if (from && to && from.slice(0, 4) !== to.slice(0, 4)) errs.push('Hinweis: Sammelbestätigungen sollten nur ein Kalenderjahr umfassen.');
+    return errs;
+  }
+
+  async function generate(groups) {
+    const errs = validate(groups);
+    $('#genWarn').innerHTML = errs.length ? '<ul class="warnlist">' + errs.map((x) => `<li>${esc(x)}</li>`).join('') + '</ul>' : '';
+    if (errs.some((e) => !e.startsWith('Hinweis'))) { $('#step4').scrollIntoView({ behavior: 'smooth' }); return; }
+    const jobs = [];
+    groups.forEach((g) => docsFor(g).forEach((doc) => jobs.push({ g, doc })));
+    if (!jobs.length) { notify('Nichts ausgewählt.', 'warn'); return; }
+    if (!hasLicense() && usage() + jobs.length > CFG.FREE_LIMIT) {
+      const m = `Die kostenlose Version erstellt ${CFG.FREE_LIMIT} Bestätigungen pro Jahr (bereits genutzt: ${usage()}). ` +
+        `Für ${jobs.length} weitere Bestätigungen bitte einen Pass aktivieren.`;
+      $('#genWarn').innerHTML = `<ul class="warnlist"><li>${esc(m)}</li></ul>`; notify(m, 'warn');
+      $('#license').scrollIntoView({ behavior: 'smooth' }); return;
+    }
+    const year = ($('#to').value || todayIso()).slice(0, 4);
+    let nr = Math.max(1, Number($('#startNr').value) || 1);
+    const ausstellDatum = $('#ausstellDatum').value || todayIso();
+    const period = { from: $('#from').value, to: $('#to').value };
+    const files = {}; const list = [['Nr', 'Art', 'Spender', 'Anschrift', 'Datum/Zeitraum', 'Betrag']];
+    const btn = $('#genZip'); btn.disabled = true; btn.textContent = 'Erzeuge PDFs …';
+    try {
+      for (const { g, doc } of jobs) {
+        const d = S.donor[g.key];
+        const donor = { name: d.name, address: d.address };
+        const txs = doc.txs.map((t) => ({ date: t.date, amount: t.amount, art: S.art[t.id], verzicht: !!S.verzicht[t.id] }));
+        const nrStr = `${year}-${String(nr).padStart(3, '0')}`;
+        let bytes;
+        if (doc.type === 'einzel') bytes = await KKPdf.buildEinzel(window.PDFLib, { verein: S.verein, donor, tx: txs[0], nr: nrStr, ausstellDatum });
+        else bytes = await KKPdf.buildSammel(window.PDFLib, { verein: S.verein, donor, txs, period, nr: nrStr, ausstellDatum });
+        const fname = `${nrStr}_${doc.type === 'einzel' ? 'Zuwendungsbestaetigung' : 'Sammelbestaetigung'}_${KK.safeFileName(d.name)}.pdf`;
+        files[fname] = bytes;
+        const total = KK.round2(txs.reduce((s, t) => s + t.amount, 0));
+        list.push([nrStr, doc.type === 'einzel' ? 'Einzel' : 'Sammel', d.name, d.address.replace(/\n/g, ', '),
+          doc.type === 'einzel' ? KK.formatDateDE(txs[0].date) : `${KK.formatDateDE(period.from)}-${KK.formatDateDE(period.to)}`,
+          total.toFixed(2).replace('.', ',')]);
+        nr++;
+      }
+      const names = Object.keys(files);
+      const out = names.map((n) => ({ name: n, blob: new Blob([files[n]], { type: 'application/pdf' }) }));
+      if (names.length > 1) {
+        const csv = list.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+        const listName = `Ausstellungsliste_${year}.csv`;
+        files[listName] = new TextEncoder().encode('\ufeff' + csv);
+        out.push({ name: listName, blob: new Blob([files[listName]], { type: 'text/csv' }), note: '(für eure Unterlagen)' });
+        out.push({ name: `Zuwendungsbestaetigungen_${year}.zip`, blob: new Blob([window.fflate.zipSync(files, { level: 6 })], { type: 'application/zip' }),
+          note: '(alle zusammen – funktioniert je nach Browser nur außerhalb der Vorschau)' });
+      }
+      window.KKUI.offerFiles('#genResult', out, `${names.length} Bestätigung(en) erstellt.`);
+      if (!hasLicense()) addUsage(jobs.length);
+      $('#startNr').value = nr;
+      updateQuota();
+    } catch (err) {
+      console.error(err); notify('Fehler beim Erzeugen: ' + err.message, 'warn');
+    } finally { btn.disabled = false; btn.textContent = 'Bestätigungen erzeugen'; }
+  }
+  $('#genZip').addEventListener('click', () => generate(S.groups));
+
+  // ------------------------------------------------------------ Start
+  window.KKApp = { getTxs: () => S.txs, getVerein: () => readForm(), getPeriod: () => ({ from: $('#from').value, to: $('#to').value }) };
+  fillForm(); showVereinWarnings(); window.KKLicense.bindUi(updateQuota); updateQuota();
+})();

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vik-ost.github.io/ki-designer-server/sitemap.xml
