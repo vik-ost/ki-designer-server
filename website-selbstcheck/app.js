@@ -59,19 +59,19 @@
     r.findings.forEach(function (f) {
       html += '<article class="f sev-' + f.sev + '"><header><span class="sev">' + SEV_LABEL[f.sev] + '</span> <b>' + esc(f.title) + '</b>' +
         '<small>' + esc(f.cat) + '</small></header><p>' + esc(f.detail) + '</p>';
+      if (f.ev.length) html += '<details' + (pro ? '' : ' open') + '><summary>Fundstellen (' + f.ev.length + ')</summary><ul class="ev">' +
+        f.ev.slice(0, 12).map(function (e) { return '<li><code>' + esc(e) + '</code></li>'; }).join('') + '</ul></details>';
       if (pro) {
-        if (f.ev.length) html += '<details><summary>Fundstellen (' + f.ev.length + ')</summary><ul class="ev">' +
-          f.ev.slice(0, 12).map(function (e) { return '<li><code>' + esc(e) + '</code></li>'; }).join('') + '</ul></details>';
         var g = guides[f.id];
         if (g) html += '<div class="guide"><b>So beheben Sie das: ' + esc(g.t) + '</b><ol>' +
           g.s.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>';
       } else if (f.sev !== 'info') {
-        html += '<p class="locked">🔒 Fundstellen und Schritt-für-Schritt-Anleitung in der Pro-Version</p>';
+        html += '<p class="locked">🔒 Schritt-für-Schritt-Anleitung zur Behebung: <a href="#kaufen">in Pro</a></p>';
       }
       html += '</article>';
     });
     if (pro) html += '<div class="actions"><button type="button" id="btnReport">Bericht als Text erzeugen</button> <button type="button" id="btnPrint">Drucken / als PDF speichern</button></div><textarea id="reportText" hidden readonly rows="10" aria-label="Bericht als Text"></textarea>';
-    else html += '<p class="cta">Mit <b>Pro</b> sehen Sie, <b>wo genau</b> im Code das Problem steckt, und bekommen <b>Schritt-für-Schritt-Anleitungen</b> (auch für WordPress) sowie einen Bericht. <a href="#kaufen">Pro freischalten</a></p>';
+    else html += '<p class="cta">Mit <b>Pro</b> (12 € einmalig) bekommen Sie zu jedem Befund eine <b>Schritt-für-Schritt-Anleitung zur Behebung</b> (auch für WordPress und gängige Consent-Tools), Code-Muster und einen Bericht für Ihre Webagentur. <a href="#kaufen">Pro freischalten</a></p>';
     out.innerHTML = html;
     out.hidden = false;
     if (pro) {

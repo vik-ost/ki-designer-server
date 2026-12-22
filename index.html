@@ -20,7 +20,7 @@ footer{max-width:1100px;margin:0 auto;padding:20px 18px 40px;color:var(--mut);fo
 <body>
 <header>
   <h1>KI Monster <span style="color:var(--sky)">Werkzeuge</span></h1>
-  <p>Zehn kleine Werkzeuge für Beruf, Verein und Alltag. Jedes läuft direkt im Browser, lässt sich gratis ausprobieren und per Einmalkauf voll freischalten – kein Abo, kein Konto. Ein Angebot von <a href="https://ki-monster.com" style="color:var(--sky)">KI Monster</a>.</p>
+  <p>Kleine Werkzeuge für Beruf, Verein und Alltag. Jedes läuft direkt im Browser, lässt sich gratis ausprobieren und per Einmalkauf voll freischalten – kein Abo, kein Konto. Ein Angebot von <a href="https://ki-monster.com" style="color:var(--sky)">KI Monster</a>.</p>
 </header>
 <main>
   <div class="grid" id="grid"></div>
@@ -40,8 +40,7 @@ const items=[
  ["balkonkraftwerk-startpaket","Balkonkraftwerk-Startpaket","Musterschreiben an Vermieter oder WEG, Fahrplan, Anmeldung, Amortisationsrechner.","9 €"],
  ["bewerbungslog","Bewerbungslog","Bewerbungen erfassen und Nachweis der Eigenbemühungen für Jobcenter oder RAV erstellen.","Gratis · Pro 9,99 €"],
  ["mietkit","MietKit","Mietvertrag, Übergabeprotokoll mit Unterschrift und Kautionsquittung für Kleinvermieter.","7,90 €"],
- ["ruhestand-design","Ruhestand-Design","Persönliches Motiv zum Ruhestand mit Beruf und Namen – Druckdatei für Shirt und Karte.","4,90 €"],
- ["werkzeug-kompass","Werkzeug-Kauf-Kompass","Fake-Rabatte erkennen, Akku-System wählen, Grundausstattung und Kaufcheckliste.","4,90 €"]];
+ ["ruhestand-design","Ruhestand-Design","Persönliches Motiv zum Ruhestand mit Beruf und Namen – Druckdatei für Shirt und Karte.","4,90 €"]];
 document.getElementById("grid").innerHTML=items.map(([u,t,d,p])=>`<a class="card" href="${u}/"><h2>${t}</h2><p>${d}</p><span class="price">${p}</span></a>`).join("");
 }
 </script>

@@ -61,7 +61,12 @@
   });
 
   // ------------------------------------------------------------ Schritt 2: CSV
-  async function loadBytes(bytes, label) {
+  async function loadBytes(bytes, label, demo) {
+    S.demo = !!demo;
+    // Neue Datei: Auswahl, Arten und Spenderangaben der vorherigen Datei verwerfen (IDs hängen an Zeilennummern)
+    S.sel = {}; S.art = {}; S.verzicht = {}; S.donor = {}; S.txs = []; S.groups = [];
+    if (window.KKReportUi && window.KKReportUi.reset) window.KKReportUi.reset();
+    $('#demoBanner').hidden = !S.demo;
     const { text, encoding } = KK.decodeBytes(bytes);
     S.rows = KK.parseCSV(text);
     S.det = KK.detectBank(S.rows);
@@ -110,7 +115,7 @@
   $$('[data-sample]').forEach((a) => a.addEventListener('click', async (e) => {
     e.preventDefault();
     try {
-      loadBytes(window.KK_sampleBytes(a.dataset.sample), a.dataset.sample);
+      loadBytes(window.KK_sampleBytes(a.dataset.sample), a.dataset.sample + ' (Beispieldaten)', true);
     } catch (err) { notify('Beispieldatei konnte nicht geladen werden.', 'warn'); }
   }));
 
@@ -234,6 +239,7 @@
     S.verein = readForm();
     KK.vereinWarnings(S.verein, $('#ausstellDatum').value || todayIso()).forEach((w) => errs.push(w));
     if (!$('#confirmCheck').checked) errs.push('Bitte die Prüfbestätigung ankreuzen.');
+    if (!S.demo && S.verein.name === DEMO_VEREIN.name) errs.push('Bitte die Beispiel-Vereinsdaten in Schritt 1 durch eure echten Vereinsdaten ersetzen.');
     const from = $('#from').value, to = $('#to').value;
     for (const g of groups) {
       const d = S.donor[g.key];
@@ -253,7 +259,7 @@
     const jobs = [];
     groups.forEach((g) => docsFor(g).forEach((doc) => jobs.push({ g, doc })));
     if (!jobs.length) { notify('Nichts ausgewählt.', 'warn'); return; }
-    if (!hasLicense() && usage() + jobs.length > CFG.FREE_LIMIT) {
+    if (!S.demo && !hasLicense() && usage() + jobs.length > CFG.FREE_LIMIT) {
       const m = `Die kostenlose Version erstellt ${CFG.FREE_LIMIT} Bestätigungen pro Jahr (bereits genutzt: ${usage()}). ` +
         `Für ${jobs.length} weitere Bestätigungen bitte einen Pass aktivieren.`;
       $('#genWarn').innerHTML = `<ul class="warnlist"><li>${esc(m)}</li></ul>`; notify(m, 'warn');
@@ -272,9 +278,9 @@
         const txs = doc.txs.map((t) => ({ date: t.date, amount: t.amount, art: S.art[t.id], verzicht: !!S.verzicht[t.id] }));
         const nrStr = `${year}-${String(nr).padStart(3, '0')}`;
         let bytes;
-        if (doc.type === 'einzel') bytes = await KKPdf.buildEinzel(window.PDFLib, { verein: S.verein, donor, tx: txs[0], nr: nrStr, ausstellDatum });
-        else bytes = await KKPdf.buildSammel(window.PDFLib, { verein: S.verein, donor, txs, period, nr: nrStr, ausstellDatum });
-        const fname = `${nrStr}_${doc.type === 'einzel' ? 'Zuwendungsbestaetigung' : 'Sammelbestaetigung'}_${KK.safeFileName(d.name)}.pdf`;
+        if (doc.type === 'einzel') bytes = await KKPdf.buildEinzel(window.PDFLib, { verein: S.verein, donor, tx: txs[0], nr: nrStr, ausstellDatum, watermark: S.demo ? WM : '' });
+        else bytes = await KKPdf.buildSammel(window.PDFLib, { verein: S.verein, donor, txs, period, nr: nrStr, ausstellDatum, watermark: S.demo ? WM : '' });
+        const fname = `${S.demo ? 'MUSTER_' : ''}${nrStr}_${doc.type === 'einzel' ? 'Zuwendungsbestaetigung' : 'Sammelbestaetigung'}_${KK.safeFileName(d.name)}.pdf`;
         files[fname] = bytes;
         const total = KK.round2(txs.reduce((s, t) => s + t.amount, 0));
         list.push([nrStr, doc.type === 'einzel' ? 'Einzel' : 'Sammel', d.name, d.address.replace(/\n/g, ', '),
@@ -292,8 +298,10 @@
         out.push({ name: `Zuwendungsbestaetigungen_${year}.zip`, blob: new Blob([window.fflate.zipSync(files, { level: 6 })], { type: 'application/zip' }),
           note: '(alle zusammen – funktioniert je nach Browser nur außerhalb der Vorschau)' });
       }
-      window.KKUI.offerFiles('#genResult', out, `${names.length} Bestätigung(en) erstellt.`);
-      if (!hasLicense()) addUsage(jobs.length);
+      window.KKUI.offerFiles('#genResult', out, S.demo
+        ? `${names.length} Muster-Bestätigung(en) mit Beispieldaten erstellt (Wasserzeichen „MUSTER“, zählt nicht zum Gratis-Kontingent). Jetzt mit eurem eigenen Kontoauszug ausprobieren!`
+        : `${names.length} Bestätigung(en) erstellt.`);
+      if (!S.demo && !hasLicense()) addUsage(jobs.length);
       $('#startNr').value = nr;
       updateQuota();
     } catch (err) {
@@ -303,6 +311,35 @@
   $('#genZip').addEventListener('click', () => generate(S.groups));
 
   // ------------------------------------------------------------ Start
+  // ------------------------------------------------------------ Demo (fiktive Daten, Wasserzeichen, zählt nicht)
+  const WM = 'MUSTER - Beispieldaten';
+  const DEMO_VEREIN = { name: 'TSV Musterstadt 1900 e.V. (Beispiel)', ort: 'Musterstadt', anschrift: 'Sportplatzweg 1\n12345 Musterstadt',
+    zwecke: 'des Sports (§ 52 Abs. 2 Satz 1 Nr. 21 AO) und der Jugendhilfe (§ 52 Abs. 2 Satz 1 Nr. 4 AO)', finanzamt: 'Musterstadt',
+    steuernummer: '12/345/67890', bescheidArt: 'freistellung', bescheidDatum: '2024-05-14', veranlagungszeitraum: '2021 bis 2023',
+    unterzeichner: 'Petra Kasse, Kassenwartin', beitraegeNichtAbziehbar: true };
+  async function runDemo() {
+    const cur = readForm();
+    if (!cur.name) { S.verein = Object.assign({}, DEMO_VEREIN); fillForm(); }
+    await loadBytes(window.KK_sampleBytes('sparkasse-csv-camt.csv'), 'Sparkasse-Beispiel (fiktive Daten)', true);
+    const y = '2026';
+    $('#from').value = `${y}-01-01`; $('#to').value = `${y}-12-31`; refresh();
+    S.groups.forEach((g, i) => { const d = S.donor[g.key]; if (!d.address) d.address = `Beispielweg ${i + 1}\n12345 Musterstadt`; });
+    renderDonors();
+    $('#confirmCheck').checked = true;
+    if (window.KKReportUi) window.KKReportUi.onData();
+    $('#step4').scrollIntoView({ behavior: 'smooth' });
+    notify('Beispieldaten geladen – jetzt auf „Bestätigungen erzeugen“ klicken.', 'ok');
+  }
+  async function samplePdf() {
+    const txs = [['2026-01-15', 50], ['2026-03-15', 50], ['2026-05-15', 50], ['2026-12-01', 50]].map(([date, amount]) => ({ date, amount, art: 'Geldzuwendung', verzicht: false }));
+    const bytes = await KKPdf.buildSammel(window.PDFLib, { verein: DEMO_VEREIN, donor: { name: 'Erika Mustermann', address: 'Beispielweg 1\n12345 Musterstadt' },
+      txs, period: { from: '2026-01-01', to: '2026-12-31' }, nr: '2026-001', ausstellDatum: todayIso(), watermark: WM });
+    window.KKUI.offerFiles('#samplePdfResult', [{ name: 'MUSTER_Sammelbestaetigung.pdf', blob: new Blob([bytes], { type: 'application/pdf' }) }],
+      'So sieht eine Sammelbestätigung aus (Beispieldaten).');
+  }
+  document.querySelectorAll('[data-demo]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); runDemo().catch((er) => notify('Demo-Fehler: ' + er.message, 'warn')); }));
+  document.querySelectorAll('[data-sample-pdf]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); samplePdf().catch((er) => notify('Fehler: ' + er.message, 'warn')); }));
+
   window.KKApp = { getTxs: () => S.txs, getVerein: () => readForm(), getPeriod: () => ({ from: $('#from').value, to: $('#to').value }) };
   fillForm(); showVereinWarnings(); window.KKLicense.bindUi(updateQuota); updateQuota();
 })();

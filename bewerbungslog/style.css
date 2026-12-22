@@ -1,3 +1,4 @@
+[hidden] { display:none !important; }
 :root { --c:#1f4e79; --muted:#5f6670; --warn:#a15c00; --ok:#1b7a3a; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size:16px; }
 * { box-sizing:border-box; }
 body { margin:0; color:#1d1d1d; background:#fafbfc; line-height:1.45; }
@@ -33,3 +34,13 @@ footer { text-align:center; padding:20px; }
   body.printing #report { border:0; padding:0; margin:0; }
   .report table { min-width:0; }
 }
+
+.lead { font-size:1.05rem; }
+.steps { display:grid; gap:8px; margin:12px 0; }
+.steps div { background:#fff; border:1px solid #dde2e8; border-radius:8px; padding:10px; }
+.steps b { display:inline-block; width:24px; height:24px; border-radius:12px; background:var(--c); color:#fff; text-align:center; margin-right:6px; }
+@media (min-width:700px) { .steps { grid-template-columns:repeat(3,1fr); } }
+.report.example { background:#fff; border:1px dashed #98a2ad; border-radius:8px; padding:10px; }
+.preview-note { background:#fff8e1; border:1px solid #e0a800; border-radius:6px; padding:10px; margin-top:10px; font-family:system-ui, sans-serif; }
+details { background:#fff; border:1px solid #dde2e8; border-radius:8px; padding:10px; margin:8px 0; } summary { cursor:pointer; font-weight:600; }
+.report .blank td { height:34px; }

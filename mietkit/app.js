@@ -23,6 +23,22 @@
   ['r_kauf', 'r_jahre', 'r_tage', 'r_lauf', 'r_auf'].forEach(function (id) { $(id).addEventListener('input', calc); });
   calc();
 
+
+  // ---------- Kostenlose Übergabe-Checkliste ----------
+  var FREE_CHECK = {"anhaenger": ["Kennzeichen und Fahrzeugschein (Zulassungsbescheinigung Teil I) vorhanden", "HU-Plakette gültig bis: ____", "Beleuchtung links/rechts, Blinker, Bremslicht, Rückstrahler", "Reifen: Profil und Luftdruck, keine Risse", "Kupplung und Abreißseil/Sicherungsseil", "Stützrad / Abstellstützen", "Plane und Spriegel ohne Risse", "Bordwände, Verschlüsse, Boden", "Zubehör: Spanngurte (Anzahl ___), Adapter 13/7-polig, Schloss"], "werkzeug": ["Gerät startet / funktioniert (Probelauf)", "Kabel und Stecker ohne Beschädigung (bzw. Akku geladen: ___ %)", "Gehäuse, Griffe, Schutzhauben", "Betriebsstunden-/Zählerstand: ____", "Zubehör vollständig: ____", "Bedienungsanleitung übergeben", "Sauberkeit"], "party": ["Hülle ohne Risse / Nähte intakt", "Gebläse läuft, Kabel und Stecker in Ordnung", "Erdnägel / Spanngurte (Anzahl ___)", "Bodenplane", "Sauberkeit innen/außen", "Zubehör: ____", "Aufbauanleitung übergeben"], "rad": ["Bremsen vorne/hinten", "Licht vorne/hinten", "Reifen und Luftdruck", "Kette/Schaltung", "Akku-Ladestand: ___ %, Ladegerät", "Schloss und Schlüssel (Anzahl ___)", "Kindersitz / Gurte / Regenverdeck", "Rahmen, Lack, Kratzer"], "allgemein": ["Funktion geprüft", "Äußerer Zustand / Kratzer / Dellen", "Zubehör vollständig: ____", "Sauberkeit", "Anleitung übergeben"]};
+  function renderFree() {
+    var list = FREE_CHECK[$('g_typ').value] || [];
+    $('g_list').innerHTML = list.map(function (c, i) { return '<li><label><input type="checkbox" data-g="' + i + '"> ' + esc(c) + '</label></li>'; }).join('');
+    countFree();
+  }
+  function countFree() {
+    var boxes = $('g_list').querySelectorAll('input'), n = 0;
+    Array.prototype.forEach.call(boxes, function (b) { if (b.checked) n++; b.closest('li').classList.toggle('done', b.checked); });
+    $('g_count').textContent = n + ' von ' + boxes.length + ' Punkten geprüft' + (n === boxes.length && n ? ' – fertig! Im MietKit landet das mit Unterschriften im Protokoll.' : '');
+  }
+  $('g_typ').addEventListener('change', renderFree); $('g_list').addEventListener('change', countFree);
+  renderFree();
+
   // ---------- Kauf-Button erst nach Widerrufs-Häkchen ----------
   var buy = $('buy'), consent = $('consent');
   function syncBuy() {

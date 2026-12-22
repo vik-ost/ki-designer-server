@@ -81,6 +81,15 @@
     }
   }
 
+  /** Diagonales Wasserzeichen für Beispiel-/Demo-Dokumente (nicht für echte Bestätigungen). */
+  function watermark(d, text) {
+    if (!text) return;
+    for (const pg of d.pdf.getPages()) {
+      pg.drawText(sanitize(text), { x: 110, y: 230, size: 44, font: d.f.bold, color: d.P.rgb(0.85, 0.2, 0.2),
+        opacity: 0.22, rotate: d.P.degrees(40) });
+    }
+  }
+
   async function newDoc(PDFLib, title) {
     const pdf = await PDFLib.PDFDocument.create();
     pdf.setTitle(sanitize(title)); pdf.setCreator('Kassenwart-Kit'); pdf.setProducer('Kassenwart-Kit (pdf-lib)');
@@ -199,6 +208,7 @@
     befreiungBlock(d, v);
     signature(d, v, o.ausstellDatum);
     hinweis(d);
+    watermark(d, o.watermark);
     return d.pdf.save();
   }
 
@@ -261,6 +271,7 @@
     d.textAt('Gesamtsumme', L + 4, d.y - 12.5, 9.5, true);
     const st = KK.formatEuro(total);
     d.textAt(st, R - 4 - d.f.bold.widthOfTextAtSize(st, 9.5), d.y - 12.5, 9.5, true);
+    watermark(d, o.watermark);
     return d.pdf.save();
   }
 

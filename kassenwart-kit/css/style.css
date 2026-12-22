@@ -65,3 +65,10 @@ tr.bad{background:var(--bad)}
 .consent{background:var(--warn);border:1px solid var(--warnline);border-radius:8px;padding:10px 12px}
 .err{color:#a12}
 nav.small a{margin:0 2px}
+.checks{list-style:none;padding:0;margin:10px 0}.checks li{padding-left:26px;position:relative;margin:4px 0}
+.checks li::before{content:"✓";position:absolute;left:4px;color:var(--accent);font-weight:700}
+.cta{display:flex;flex-wrap:wrap;gap:8px}.btn.big{font-size:1.05rem;padding:12px 20px}
+.notice.demo{background:#fff0f0;border:1px solid #d98080}
+.tablewrap{overflow-x:auto}table.compare td:first-child{font-weight:600}table.compare td:last-child{background:var(--accent2)}
+.calcout{background:var(--accent2);border-radius:10px;padding:10px 14px}.calcout .big{font-size:1.6rem}
+#faq details{border-bottom:1px solid var(--line);padding:8px 0}#faq summary{cursor:pointer;font-weight:600}

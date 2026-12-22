@@ -50,5 +50,6 @@
     window.KKUI.offerFiles('#reportResult', [{ name: `Kassenbericht_${(p.to || '').slice(0, 4)}.pdf`, blob: new Blob([bytes], { type: 'application/pdf' }) }], 'Kassenbericht erstellt.');
   });
 
-  window.KKReportUi = { onData: render, refreshGate };
+  function reset() { Object.keys(cats).forEach((k) => delete cats[k]); }
+  window.KKReportUi = { onData: render, refreshGate, reset };
 })();

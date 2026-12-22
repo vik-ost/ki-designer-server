@@ -1,6 +1,6 @@
 // Bewerbungslog – Web-App. Daten nur lokal (localStorage, mit Fallback im Speicher).
 import { CHANNELS, STATUSES, FREE_MONTHLY_LIMIT, validateEntry, canAddEntry, upsertEntry, countForMonth, monthKey,
-  todayIso, toCsv, toBackupJson, parseBackupJson, buildReportHtml, dueFollowUps, formatDateDe, escapeHtml, sortEntries } from './core.js';
+  todayIso, toCsv, toBackupJson, parseBackupJson, buildReportHtml, dueFollowUps, formatDateDe, escapeHtml, sortEntries, filterByRange } from './core.js';
 import { sha256Hex, normalizeCode } from './unlock.js';
 
 // SHA-256-Hashes gültiger Freischaltcodes (Klartext steht NICHT hier; siehe README_LIVE.md / set-code.mjs)
@@ -118,14 +118,43 @@ function saveSettings() {
 }
 ['country', 'pname', 'pno', 'goal'].forEach((id) => $(id).addEventListener('change', () => { saveSettings(); render(); }));
 
-$('makeReport').onclick = () => {
-  if (!pro) { $('pro').scrollIntoView({ behavior: 'smooth' }); setMsg($('unlockMsg'), 'Der Nachweis ist eine Pro-Funktion.', 'warn'); return; }
-  saveSettings();
-  const html = buildReportHtml(entries, { country: settings.country, name: settings.name, customerNo: settings.customerNo, monthlyGoal: settings.goal, from: $('from').value, to: $('to').value });
-  $('reportOut').innerHTML = html; // buildReportHtml escaped alle Nutzerdaten
-  $('reportText').value = $('reportOut').innerText;
+function showReport(html, { printable, note = '' }) {
+  $('reportOut').innerHTML = html + note; // HTML stammt aus buildReportHtml/blankTemplate (Nutzerdaten escaped)
+  $('print').hidden = !printable;
+  $('reportText').hidden = !printable;
+  $('reportText').value = printable ? $('reportOut').innerText : '';
   $('report').hidden = false;
   $('report').scrollIntoView({ behavior: 'smooth' });
+}
+
+$('makeReport').onclick = () => {
+  saveSettings();
+  const opts = { country: settings.country, name: settings.name, customerNo: settings.customerNo, monthlyGoal: settings.goal, from: $('from').value, to: $('to').value };
+  if (pro) return showReport(buildReportHtml(entries, opts), { printable: true });
+  // Gratis-Vorschau: nur die ersten 3 Einträge des Zeitraums, nicht druckbar
+  const all = filterByRange(entries, opts.from, opts.to).slice().sort((a, b) => a.appliedOn.localeCompare(b.appliedOn));
+  const shown = all.slice(0, 3);
+  const rest = all.length - shown.length;
+  const html = buildReportHtml(shown, opts).replace(/Anzahl (Bewerbungen|Arbeitsbemühungen): \d+/, `Anzahl $1: ${all.length}`);
+  const note = `<div class="preview-note"><strong>Vorschau (Gratis)</strong> – ${rest > 0 ? `${rest} weitere Einträge sind ausgeblendet. ` : ''}Den vollständigen, druckfertigen Nachweis bekommst du mit <a href="#pro">Pro für 9,99 € einmalig</a>.</div>`;
+  showReport(html, { printable: false, note });
+};
+
+// ---------- Leere Vorlage (gratis) ----------
+export function blankTemplate(country, rows) {
+  const ch = country === 'CH';
+  const head = ch ? ['Nr.', 'Datum', 'Arbeitgeber / Ort', 'Kontaktperson', 'Stelle', 'Art (schriftl./pers./tel.)', 'Pensum', 'Ergebnis']
+    : ['Nr.', 'Datum', 'Arbeitgeber', 'Stelle / Ort', 'Bewerbungsweg', 'Ergebnis'];
+  const body = Array.from({ length: rows }, (_, i) => `<tr><td>${i + 1}</td>${'<td></td>'.repeat(head.length - 1)}</tr>`).join('');
+  return `<h1>${ch ? 'Nachweis der persönlichen Arbeitsbemühungen' : 'Nachweis der Eigenbemühungen'}</h1>
+<p>Name: ______________________ &nbsp; ${ch ? 'Personennummer' : 'Kundennummer / BG-Nummer'}: ______________ &nbsp; Monat: __________</p>
+<table class="blank"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
+<p class="sig">${ch ? '' : 'Ich versichere die Richtigkeit der Angaben.<br><br>'}__________________________ &nbsp;&nbsp; __________________________<br>Ort, Datum &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Unterschrift</p>
+<p class="hint">Kostenlose Vorlage von Bewerbungslog. Kein amtliches Formular – maßgeblich sind die Vorgaben deiner Behörde.</p>`;
+}
+$('makeTemplate').onclick = () => {
+  const rows = Math.min(30, Math.max(5, Number($('tplRows').value) || 12));
+  showReport(blankTemplate($('tplCountry').value, rows), { printable: true });
 };
 $('print').onclick = () => {
   document.body.classList.add('printing');

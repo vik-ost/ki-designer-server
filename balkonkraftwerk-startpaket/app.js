@@ -14,6 +14,49 @@
   window.addEventListener("hashchange", openHash);
   openHash();
 
+
+  // ---------- Gratis-Werkzeuge (ohne Freischaltung) ----------
+  function freeTools() {
+    function v(id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+    function n(id) { var x = parseFloat(v(id).replace(",", ".")); return isNaN(x) ? null : x; }
+    function add(box, txt, cls) { var p = document.createElement("div"); p.textContent = txt; if (cls) p.className = cls; box.appendChild(p); }
+    function check() {
+      var out = $("c-out"), w = v("c-wohn"), wp = n("c-wp"), wr = n("c-wr");
+      out.innerHTML = "";
+      if (!w) { out.textContent = "Wohnsituation wählen …"; return; }
+      var head = document.createElement("b");
+      head.textContent = w === "miete" ? "Ja – Erlaubnis beim Vermieter beantragen."
+        : w === "weg" ? "Ja – Gestattung bei der WEG-Verwaltung beantragen."
+        : "Keine Erlaubnis von Vermieter oder WEG nötig.";
+      out.appendChild(head);
+      if (w === "miete") add(out, "Du hast einen Anspruch nach § 554 Abs. 1 Nr. 4 BGB; ablehnen darf der Vermieter nur, wenn es ihm unzumutbar ist. Schriftlich beantragen und Antwort abwarten.");
+      if (w === "weg") add(out, "Anspruch nach § 20 Abs. 2 Nr. 5 WEG; laut Verbraucherzentrale reicht ein Mehrheitsbeschluss. Antrag an die Verwaltung für die Tagesordnung.");
+      if (v("c-denk") === "ja") add(out, "Denkmalschutz kann laut Verbraucherzentrale ein Hinderungsgrund sein – vorab bei der Denkmalschutzbehörde nachfragen.", "warn");
+      if (wr !== null && wr > 800) add(out, "Achtung: " + wr + " W Wechselrichter liegt über der Grenze von 800 W.", "warn");
+      if (wp !== null && wp > 2000) add(out, "Achtung: " + wp + " Wp liegt über der Grenze von 2.000 Wp.", "warn");
+      else if (wp !== null && wp > 960) add(out, "Über 960 Wp reicht laut Verbraucherzentrale kein Schukostecker – Einspeisesteckdose durch Elektrofachkraft einplanen.", "warn");
+      else if (wp !== null && wp > 0) add(out, wp + " Wp: Schukostecker laut Verbraucherzentrale zulässig (Norm DIN VDE V 0126-95).");
+      add(out, "In jedem Fall: innerhalb eines Monats nach Inbetriebnahme im Marktstammdatenregister registrieren.");
+      if (w !== "haus") add(out, "Den fertigen Antrag zum Ausfüllen gibt es im Startpaket (unten).");
+    }
+    function frist() {
+      var out = $("f-out"), d = v("f-datum");
+      if (!d) { out.textContent = "Datum wählen – du siehst sofort deine Frist im Marktstammdatenregister."; return; }
+      var s = new Date(d + "T12:00:00"), f = new Date(s); f.setMonth(f.getMonth() + 1);
+      var rest = Math.ceil((f - new Date()) / 864e5);
+      out.innerHTML = "";
+      var b = document.createElement("b");
+      b.textContent = "Spätestens bis " + f.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) + " registrieren" + (rest >= 0 ? " (noch " + rest + " Tage)." : " – Frist vorbei, bitte sofort nachholen.");
+      out.appendChild(b);
+      add(out, "Du brauchst: Inbetriebnahmedatum, Modulleistung, Wechselrichterleistung, Zählernummer (laut ADAC). Die Ausfüllhilfe mit Datenzettel steckt im Startpaket.");
+    }
+    ["c-wohn", "c-denk", "c-wp", "c-wr"].forEach(function (id) { var el = $(id); if (el) { el.addEventListener("input", check); el.addEventListener("change", check); } });
+    var fd = $("f-datum"); if (fd) { fd.addEventListener("input", frist); fd.addEventListener("change", frist); }
+    if ($("c-out")) check();
+    if ($("f-out")) frist();
+  }
+  freeTools();
+
   // ---------- Kauf-Link erst nach Pflicht-Häkchen ----------
   var buy = $("buy"), consent = $("consent");
   function gate() {

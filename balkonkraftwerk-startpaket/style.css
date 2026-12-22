@@ -42,3 +42,13 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;marg
 .legal summary{font-weight:700;cursor:pointer}.legal p{font-size:.9rem}
 .foot{margin-top:2rem;padding:1.2rem 0 2rem;color:var(--mute);font-size:.85rem;border-top:1px solid var(--line);background:var(--card)}
 @media(max-width:600px){.form2{grid-template-columns:1fr}.row{flex-direction:column}.tbl{font-size:.85rem}}
+.tool{margin-top:1.6rem}.tool h2,#vorschau h2{margin-top:.3rem}
+label.one{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600;max-width:320px}
+#vorschau{margin-top:1.6rem}
+.preview{border:1px dashed #cfd6d1;border-radius:10px;padding:10px 14px;background:#fcfdfc;font-size:.92rem;position:relative}
+.preview p{margin:.4rem 0}.preview .fade{color:transparent;text-shadow:0 0 7px rgba(0,0,0,.45);user-select:none}
+#faq details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+#faq summary{font-weight:700;cursor:pointer}#faq p{margin:.5rem 0 0;font-size:.95rem}
+.for{list-style:none;padding:0}.for li{margin:.45rem 0}
+.note b{display:block}.note .warn{color:#8a3b00}
+.note div{margin-top:6px}

@@ -49,3 +49,6 @@ a{color:#1a5a8a}
 details.howto{background:#f3f5f8;padding:8px 12px;border-radius:6px;margin-bottom:10px}
 details summary{cursor:pointer;font-weight:600}
 @media print{.top,#kaufen,#faq,.legal,.foot,.row,#src,label[for=src],.howto,.actions{display:none!important}.card{box-shadow:none}}
+.herocta{display:flex;gap:8px;flex-wrap:wrap}
+article h3{margin-bottom:4px}
+#ratgeber article{border-top:1px solid #e3e7ec;padding-top:6px}

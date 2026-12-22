@@ -3,9 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Website-Selbstcheck – Google Fonts, Tracker, Barrierefreiheit prüfen (im Browser)</title>
+<title>Website prüfen: Google Fonts, Cookie-Tracker &amp; Barrierefreiheit – kostenloser Selbstcheck im Browser</title>
 <meta name="claude:search" content="Browser-Werkzeug zum Selbstprüfen der eigenen Website: HTML-Quelltext einfügen und auf externe Google Fonts, Tracker ohne Einwilligung, Barrierefreiheits-Grundlagen und unsichere Links prüfen lassen; Punktzahl und Befundliste gratis, Anleitungen in der Pro-Version. Technischer Prüfbericht-Look ähnlich einem SEO-Checker.">
-<meta name="description" content="Prüfen Sie den Quelltext Ihrer Website direkt im Browser auf extern geladene Google Fonts, Tracker ohne Einwilligungssperre, Barrierefreiheits-Basics und http-Einbindungen. Ohne Upload.">
+<meta name="description" content="Kostenloser Website-Check im Browser: Findet extern geladene Google Fonts, Tracker ohne Einwilligungs-Sperre, YouTube/Maps-Einbettungen, fehlende Alt-Texte und Labels (Barrierefreiheit) und http-Einbindungen – mit Fundstelle im Code. Ohne Upload, ohne Anmeldung.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Website-Selbstcheck: Google Fonts, Tracker, Barrierefreiheit">
+<meta property="og:description" content="Quelltext einfügen, Befunde mit Fundstelle sehen – kostenlos, im Browser, ohne Upload.">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Website-Selbstcheck","applicationCategory":"DeveloperApplication","operatingSystem":"Browser","inLanguage":"de",
+ "description":"Prüft HTML-Quelltext im Browser auf extern geladene Google Fonts, Tracker ohne Einwilligungs-Sperre, Drittanbieter-Einbettungen, Barrierefreiheits-Grundlagen und http-Einbindungen.",
+ "offers":[{"@type":"Offer","name":"Gratis-Check","price":"0","priceCurrency":"EUR"},{"@type":"Offer","name":"Pro (Anleitungen und Bericht)","price":"12.00","priceCurrency":"EUR"}],
+ "author":{"@type":"Person","name":"Viktor Oster"}},
+{"@type":"FAQPage","mainEntity":[
+ {"@type":"Question","name":"Wie prüfe ich, ob meine Website Google Fonts extern lädt?","acceptedAnswer":{"@type":"Answer","text":"Seitenquelltext öffnen (Strg+U), kopieren und in den Website-Selbstcheck einfügen. Er zeigt jede Einbindung von fonts.googleapis.com oder fonts.gstatic.com mit Fundstelle."}},
+ {"@type":"Question","name":"Wird meine Website dabei hochgeladen oder gescannt?","acceptedAnswer":{"@type":"Answer","text":"Nein. Geprüft wird nur der eingefügte Quelltext, lokal im Browser. Es gibt keinen Server, der Daten erhält."}},
+ {"@type":"Question","name":"Ist der Check eine Rechtsprüfung?","acceptedAnswer":{"@type":"Answer","text":"Nein. Er liefert nur technische Befunde und keine rechtliche Bewertung."}}]}
+]}
+</script>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,11 +29,12 @@
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <header class="top">
   <div class="wrap"><b>Website-Selbstcheck</b> <span id="proBadge" class="badge" hidden>PRO</span>
-  <nav aria-label="Hauptnavigation"><a href="#pruefen">Prüfen</a> <a href="#kaufen">Pro</a> <a href="#faq">FAQ</a> <a href="#impressum">Impressum</a></nav></div>
+  <nav aria-label="Hauptnavigation"><a href="#pruefen">Prüfen</a> <a href="#ratgeber">Ratgeber</a> <a href="#kaufen">Pro</a> <a href="#faq">FAQ</a></nav></div>
 </header>
 <main id="inhalt">
 <section class="hero wrap">
-  <h1>Ihre Website in 1 Minute technisch durchleuchten – ohne Upload</h1>
+  <h1>Website kostenlos prüfen: Google Fonts, Cookie-Tracker &amp; Barrierefreiheit</h1>
+  <p class="lead">Quelltext einfügen und in einer Minute sehen, was technisch auffällt, mit genauer Fundstelle im Code. Ohne Upload und ohne Anmeldung.</p>
   <p>Der Check findet typische technische Stolperfallen kleiner Websites:</p>
   <ul class="checks">
     <li><b>Google Fonts</b> direkt von Google-Servern geladen</li>
@@ -27,6 +44,8 @@
     <li><b>Unverschlüsselte http://-Einbindungen</b> und fehlende Links zu Impressum und Datenschutz</li>
   </ul>
   <p class="privacy">🔒 Alles läuft <b>in Ihrem Browser</b>. Ihr Quelltext wird nicht hochgeladen, gespeichert oder versendet.</p>
+  <p class="herocta"><a class="btn primary" href="#pruefen">Kostenlos prüfen</a> <a class="btn" href="#ratgeber">Ratgeber lesen</a></p>
+  <p class="small"><b>Für:</b> Selbstständige, Handwerksbetriebe, Praxen, kleine Onlineshops – und Webdesigner, die Kundenseiten vor der Übergabe durchsehen wollen. Funktioniert auch mit Seiten, die noch nicht online sind (lokale HTML-Datei).</p>
 </section>
 
 <section id="pruefen" class="wrap card">
@@ -49,17 +68,30 @@
   <div id="general"></div>
 </section>
 
+<section id="probe" class="wrap card">
+  <h2>Gratis-Probe: Der 2-Minuten-Netzwerktest</h2>
+  <p>Ein Quelltext-Check sieht nicht alles. Mit diesem Test sehen Sie selbst, was Ihre Seite beim Aufruf <b>wirklich</b> lädt:</p>
+  <ol>
+    <li>Ihre Website in einem <b>privaten Fenster</b> öffnen (Chrome: Strg+Umschalt+N).</li>
+    <li><b>F12</b> drücken → Reiter <b>„Netzwerk“</b> → Seite neu laden (F5). Den Cookie-Banner <b>nicht</b> anklicken.</li>
+    <li>Ins Filterfeld nacheinander eingeben: <code>gstatic</code>, <code>googleapis</code>, <code>googletagmanager</code>, <code>facebook</code>, <code>hotjar</code>, <code>youtube</code>.</li>
+    <li>Erscheinen Einträge, lädt Ihre Seite diese Dienste <b>vor jeder Auswahl im Banner</b>. Das ist ein technischer Befund, den Sie mit Ihrem Webdesigner oder dem Anbieter Ihres Consent-Tools klären sollten.</li>
+  </ol>
+  <p class="small">In Pro finden Sie zu jedem Befund eine solche Schritt-für-Schritt-Anleitung zur <b>Behebung</b>, insgesamt 20 Stück.</p>
+</section>
+
 <section id="kaufen" class="wrap card">
   <h2>2. Pro freischalten</h2>
   <div class="offer">
     <div>
       <p class="price">12,00 € <small>Endpreis, einmalig, kein Abo</small></p>
       <ul>
-        <li><b>Fundstellen</b>: die genaue Code-Zeile zu jedem Befund</li>
-        <li><b>Schritt-für-Schritt-Anleitungen</b> zur Behebung, auch für WordPress, Elementor, Cookiebot, Usercentrics, Borlabs, Klaro</li>
+        <li><b>20 Schritt-für-Schritt-Anleitungen</b> zur Behebung, direkt unter jedem Befund, auch für WordPress, Elementor, Cookiebot, Usercentrics, Borlabs, Klaro</li>
+        <li>Fertige <b>Code-Muster</b>, z. B. für lokal eingebundene Schriften, gesperrte Tracker oder 2-Klick-Videos</li>
         <li>2-Minuten-<b>Browser-Test</b>, mit dem Sie selbst prüfen, ob Tracker vor der Einwilligung laden</li>
         <li><b>Bericht</b> zum Kopieren oder Drucken, z. B. für Ihre Webagentur</li>
         <li>Unbegrenzt viele Prüfungen und Seiten, auf diesem Gerät gespeichert</li>
+        <li>Vor dem Kauf alles testen: Score, Befunde und Fundstellen sind <b>gratis</b></li>
       </ul>
     </div>
     <div class="buybox">
@@ -76,6 +108,29 @@
     <button type="button" id="btnUnlock" class="primary">Freischalten</button>
   </div>
   <p id="unlockMsg" class="msg" role="status" aria-live="polite"></p>
+</section>
+
+<section id="ratgeber" class="wrap card">
+  <h2>Ratgeber: Website technisch prüfen</h2>
+  <article>
+    <h3>Google Fonts extern geladen? So prüfen Sie es in einer Minute</h3>
+    <p>Viele Themes und Baukästen laden Schriften direkt von <code>fonts.googleapis.com</code> und <code>fonts.gstatic.com</code>. Dabei baut der Browser jedes Besuchers eine Verbindung zu Google auf und überträgt seine IP-Adresse. Ein Münchner Landgericht hat dazu 2022 einem Besucher Schadensersatz zugesprochen (LG München I, Az. 3 O 17493/20). Danach folgten viele Abmahnschreiben wegen Google Fonts.</p>
+    <p><b>Prüfen:</b> Quelltext öffnen (Strg+U), kopieren, <a href="#pruefen">oben einfügen</a>. Der Check findet <code>&lt;link&gt;</code>-Einbindungen und <code>@import</code>-Regeln. Schriften, die erst ein Plugin per JavaScript nachlädt, zeigt der <a href="#probe">Netzwerktest</a>.</p>
+    <p><b>Technische Lösung:</b> Die Schriftdateien selbst hosten (woff2 auf den eigenen Webspace legen und per <code>@font-face</code> einbinden) und die externe Einbindung entfernen.</p>
+  </article>
+  <article>
+    <h3>Cookie-Banner vorhanden, aber Tracker laden trotzdem?</h3>
+    <p>Ein Banner allein reicht technisch nicht. Die Skripte müssen auch <b>blockiert</b> sein, bis jemand zustimmt. Typische Fehlerquelle: Das Analytics- oder Pixel-Skript steht direkt im Theme-Header, statt über das Consent-Tool geladen zu werden. Der Check erkennt, ob Tracking-Skripte (Google Analytics/Tag Manager, Meta-Pixel, Hotjar, Clarity, TikTok, LinkedIn, Pinterest) ohne Sperre eingebunden sind. Erkannt werden außerdem Consent-Tools wie Cookiebot, Usercentrics, Borlabs, Klaro, CCM19, Complianz und Real Cookie Banner.</p>
+  </article>
+  <article>
+    <h3>Barrierefreiheit (BFSG): Was ein automatischer Check findet – und was nicht</h3>
+    <p>Seit dem 28.06.2025 gilt das Barrierefreiheitsstärkungsgesetz für bestimmte Produkte und Dienstleistungen, etwa im Onlinehandel. Kleinstunternehmen, die Dienstleistungen anbieten, sind unter bestimmten Voraussetzungen ausgenommen. Ob und wie das Gesetz für Sie gilt, klären Sie bitte mit Ihrer IHK, Ihrem Verband oder einer Anwältin bzw. einem Anwalt. Dieser Check beantwortet das nicht.</p>
+    <p><b>Automatisch erkannt:</b> Bilder ohne Alternativtext, Formularfelder ohne Beschriftung, Links und Buttons ohne Namen, fehlende Seitensprache, blockiertes Zoomen, Lücken in der Überschriften-Gliederung, iframes ohne Titel, fehlender Hauptbereich. <b>Nicht automatisch prüfbar:</b> Farbkontraste, Bedienung per Tastatur, verständliche Sprache, Untertitel. Dafür enthält Pro Anleitungen zum Selbsttest.</p>
+  </article>
+  <article>
+    <h3>Warum Quelltext einfügen statt URL eingeben?</h3>
+    <p>So prüft das Werkzeug nur Seiten, deren Quelltext Sie selbst haben. Ihre Daten verlassen den Browser nicht. Außerdem funktioniert es auch mit Seiten, die noch nicht online sind, etwa einem Entwurf vor dem Livegang.</p>
+  </article>
 </section>
 
 <section id="faq" class="wrap card">

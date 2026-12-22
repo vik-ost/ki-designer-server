@@ -3,7 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bewerbungslog – Bewerbungen erfassen &amp; Nachweis der Eigenbemühungen</title>
+<title>Nachweis der Eigenbemühungen – Bewerbungsliste für Jobcenter &amp; Arbeitsagentur | Bewerbungslog</title>
+<meta name="description" content="Bewerbungen dokumentieren und als Nachweis der Eigenbemühungen für Jobcenter, Agentur für Arbeit oder RAV ausdrucken. Kostenlose Vorlage zum Ausdrucken, Daten bleiben auf deinem Gerät.">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Nachweis der Eigenbemühungen – Bewerbungsliste in einer Minute">
+<meta property="og:description" content="Bewerbungen eintragen, Nachweis für Jobcenter/Arbeitsagentur/RAV drucken. Gratis-Vorlage, kein Konto, Daten bleiben lokal.">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebApplication","name":"Bewerbungslog","applicationCategory":"BusinessApplication","operatingSystem":"Browser","inLanguage":"de",
+  "description":"Bewerbungen erfassen und als Nachweis der Eigenbemühungen (Jobcenter, Agentur für Arbeit, RAV) ausgeben.",
+  "offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","name":"Gratis"},{"@type":"Offer","price":"9.99","priceCurrency":"EUR","name":"Pro (Einmalzahlung)"}],
+  "author":{"@type":"Person","name":"Viktor Oster"}},
+ {"@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"Wie weise ich meine Bewerbungen beim Jobcenter nach?","acceptedAnswer":{"@type":"Answer","text":"Üblich ist eine Liste mit Datum, Arbeitgeber, Stelle, Bewerbungsweg und Ergebnis, dazu Belege wie Eingangsbestätigungen oder Absagen. Welche Nachweise genau verlangt werden, steht in deinem Kooperationsplan."}},
+  {"@type":"Question","name":"Wie viele Bewerbungen muss ich pro Monat nachweisen?","acceptedAnswer":{"@type":"Answer","text":"In Deutschland gibt es keine feste gesetzliche Zahl; Anzahl, Form und Frist legt das Jobcenter bzw. die Agentur für Arbeit individuell fest. In der Schweiz verlangen RAV in der Regel 10 bis 12 Arbeitsbemühungen pro Monat (Beispiel Kanton Zürich)."}},
+  {"@type":"Question","name":"Gibt es eine kostenlose Vorlage für den Nachweis der Eigenbemühungen?","acceptedAnswer":{"@type":"Answer","text":"Ja, Bewerbungslog bietet eine leere Vorlage zum Ausdrucken und Ausfüllen von Hand – kostenlos und ohne Anmeldung."}},
+  {"@type":"Question","name":"Werden meine Daten gespeichert?","acceptedAnswer":{"@type":"Answer","text":"Nur lokal in deinem Browser auf deinem Gerät. Es gibt kein Konto und keinen Server, der deine Bewerbungen speichert."}}
+ ]}
+]}
+</script>
 <meta name="claude:search" content="Web-App zum Erfassen eigener Bewerbungen mit Datum, Firma und Ergebnis; erzeugt daraus einen druckfertigen Nachweis der Eigenbemühungen für Deutschland oder die Schweiz. Schlichte Listen-Oberfläche, Daten bleiben im Browser; Pro-Version per Freischaltcode. Ähnlich einem Bewerbungstagebuch.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231f4e79%22/%3E%3Cpath d=%22M8 16l5 5 11-11%22 stroke=%22white%22 stroke-width=%224%22 fill=%22none%22/%3E%3C/svg%3E">
@@ -16,8 +35,14 @@
 
 <main>
 <section class="hero">
-  <h1>Bewerbungen erfassen – Nachweis für Jobcenter, Agentur für Arbeit oder RAV in einer Minute</h1>
-  <p>Trage jede Bewerbung kurz ein. Am Monatsende erzeugst du daraus eine druckfertige Liste deiner Eigenbemühungen (Datum, Arbeitgeber, Stelle, Weg, Ergebnis) – zum Ausdrucken, als PDF oder zum Hochladen ins Postfach des Jobcenters.</p>
+  <h1>Nachweis der Eigenbemühungen: Bewerbungsliste für Jobcenter, Agentur für Arbeit und RAV</h1>
+  <p class="lead">Schluss mit Zettelwirtschaft am Monatsende. Bewerbung eintragen (30 Sekunden), am Monatsende Liste drucken oder als PDF ins Jobcenter-Postfach hochladen.</p>
+  <div class="steps">
+    <div><b>1</b> Bewerbung eintragen – Arbeitgeber, Stelle, Datum, Weg</div>
+    <div><b>2</b> Status nachhalten – Eingangsbestätigung, Gespräch, Absage</div>
+    <div><b>3</b> Nachweis drucken – sauber, vollständig, mit Unterschriftszeile</div>
+  </div>
+  <p><a class="button primary" href="#app">Gratis loslegen</a> <a class="button" href="#vorlage">Leere Vorlage drucken</a> <a class="button" href="#beispiel">Beispiel ansehen</a></p>
   <p class="muted small">Kein Konto, keine Anmeldung: Deine Einträge werden nur in diesem Browser auf deinem Gerät gespeichert (localStorage). Privates Angebot – keine Verbindung zur Bundesagentur für Arbeit, zu Jobcentern oder RAV.</p>
 </section>
 
@@ -64,6 +89,30 @@
   <textarea id="csvOut" rows="6" readonly hidden></textarea>
 </section>
 
+<section id="beispiel">
+  <h2>So sieht der Nachweis aus (Beispiel mit erfundenen Daten)</h2>
+  <div class="report example">
+    <h1>Nachweis der Eigenbemühungen</h1>
+    <p>Name: Max Beispiel &nbsp; Kundennummer / BG-Nummer: 123A456789</p>
+    <p>Zeitraum: 01.11.2026 – 30.11.2026 &nbsp; Anzahl Bewerbungen: 3</p>
+    <table><thead><tr><th>Nr.</th><th>Datum</th><th>Arbeitgeber</th><th>Stelle / Ort</th><th>Bewerbungsweg</th><th>Ergebnis</th></tr></thead>
+    <tbody><tr><td>1</td><td>03.11.2026</td><td>Beispiel Logistik GmbH</td><td>Lagerist (m/w/d)<br><small>Mainz</small></td><td>Online-Portal</td><td>Absage</td></tr>
+    <tr><td>2</td><td>10.11.2026</td><td>Muster Maschinenbau AG</td><td>Maschinenbediener<br><small>Wiesbaden</small></td><td>E-Mail</td><td>Vorstellungsgespräch</td></tr>
+    <tr><td>3</td><td>18.11.2026</td><td>Testfirma KG</td><td>Fahrer C/CE<br><small>Frankfurt</small></td><td>Telefonisch</td><td>Beworben</td></tr></tbody></table>
+    <p class="sig">Ich versichere die Richtigkeit der Angaben. ______________________ Ort, Datum, Unterschrift</p>
+  </div>
+</section>
+
+<section id="vorlage">
+  <h2>Kostenlose Vorlage: Nachweis der Eigenbemühungen zum Ausdrucken</h2>
+  <p>Lieber auf Papier? Hier bekommst du eine leere Liste zum Ausfüllen von Hand – gratis, ohne Anmeldung.</p>
+  <div class="row">
+    <label>Format <select id="tplCountry"><option value="DE">Deutschland – Jobcenter / Agentur für Arbeit</option><option value="CH">Schweiz – RAV</option></select></label>
+    <label>Zeilen <select id="tplRows"><option>10</option><option selected>12</option><option>15</option><option>20</option></select></label>
+  </div>
+  <button type="button" id="makeTemplate">Leere Vorlage anzeigen</button>
+</section>
+
 <section id="nachweis">
   <h2>Nachweis erstellen <span class="badge">Pro</span></h2>
   <div class="row">
@@ -78,7 +127,8 @@
     <label>Bis <input type="date" id="to"></label>
   </div>
   <label>Monatsziel laut Kooperationsplan (0 = keins) <input type="number" id="goal" min="0" max="100" value="0"></label>
-  <button type="button" id="makeReport" class="primary">Druckansicht erzeugen</button>
+  <button type="button" id="makeReport" class="primary">Nachweis erzeugen</button>
+  <p class="small muted">Gratis siehst du eine Vorschau mit den ersten 3 Einträgen. Mit Pro bekommst du den vollständigen, druckfertigen Nachweis.</p>
   <p class="muted small">Selbst erstellte Übersicht, kein amtliches Formular. Maßgeblich sind die Vorgaben in deinem Kooperationsplan bzw. deiner Eingliederungsvereinbarung (CH: Vorgaben deines RAV).</p>
 </section>
 
@@ -115,6 +165,16 @@
   <p class="noprint small muted">Falls „Drucken“ hier nicht funktioniert: Browser-Menü → Drucken (oder Teilen → Drucken) verwenden, oder den Text unten kopieren.</p>
   <div id="reportOut" class="report"></div>
   <textarea id="reportText" class="noprint" rows="6" readonly></textarea>
+</section>
+
+<section id="faq">
+  <h2>Häufige Fragen</h2>
+  <details><summary>Wie weise ich meine Bewerbungen beim Jobcenter nach?</summary><p>Üblich ist eine Liste mit Datum, Arbeitgeber, Stelle, Bewerbungsweg und Ergebnis, dazu Belege wie Eingangsbestätigungen, Einladungen oder Absagen. Welche Nachweise genau verlangt werden, steht in deinem Kooperationsplan. Online kannst du Unterlagen über das Postfach von jobcenter.digital bzw. der Jobcenter-App hochladen – dafür eignet sich der als PDF gespeicherte Nachweis.</p></details>
+  <details><summary>Wie viele Bewerbungen muss ich pro Monat nachweisen?</summary><p>In Deutschland gibt es keine feste gesetzliche Zahl – Anzahl, Form und Frist legt dein Jobcenter bzw. deine Agentur für Arbeit individuell fest. In der Schweiz verlangen RAV in der Regel 10–12 Arbeitsbemühungen pro Monat, einzureichen bis zum 5. des Folgemonats (Beispiel Kanton Zürich).</p></details>
+  <details><summary>Ist das ein amtliches Formular?</summary><p>Nein. Es ist eine selbst erstellte, übersichtliche Liste. Ob sie genügt, richtet sich nach den Vorgaben deiner Behörde; sie enthält die üblichen Angaben und eine Unterschriftszeile.</p></details>
+  <details><summary>Wo werden meine Daten gespeichert?</summary><p>Nur in deinem Browser auf deinem Gerät. Kein Konto, kein Server, keine Weitergabe. Tipp: Nutze immer denselben Browser oder mit Pro die Sicherungsfunktion.</p></details>
+  <details><summary>Was kostet es?</summary><p>Erfassen von bis zu 10 Bewerbungen pro Monat, Liste, CSV-Export und die leere Vorlage sind gratis. Pro kostet einmalig 9,99 € (Endpreis, kein Abo) und schaltet unbegrenzte Einträge, den vollständigen Nachweis (DE und CH), das Monatsziel und die Sicherung frei.</p></details>
+  <details><summary>Ich habe bezahlt – wie schalte ich frei?</summary><p>Direkt nach der Zahlung zeigt Stripe deinen Freischaltcode. Diesen unten im Bereich „Pro“ eingeben. Probleme? E-Mail an oster.viktor@googlemail.com – wir helfen schnell.</p></details>
 </section>
 
 <section id="impressum" class="legal">
