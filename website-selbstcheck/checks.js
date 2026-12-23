@@ -84,6 +84,26 @@
     if (emb.length) add('EMBED_THIRD_PARTY', 'Externe Ressourcen', 'mittel', emb.length + ' Drittanbieter-Einbettung(en) laden direkt',
       'Eingebettete Videos, Karten oder Posts verbinden sich beim Seitenaufruf mit dem Anbieter.', emb);
 
+    // Weitere externe Dienste (IP-Übertragung an Dritte beim Seitenaufruf)
+    var CDN = [['Adobe Fonts (Typekit)', /use\.typekit\.net|p\.typekit\.net/i], ['Font Awesome Kit/CDN', /(kit|use)\.fontawesome\.com/i],
+      ['cdnjs (Cloudflare)', /cdnjs\.cloudflare\.com/i], ['jsDelivr', /cdn\.jsdelivr\.net/i], ['unpkg', /unpkg\.com/i],
+      ['jQuery CDN', /code\.jquery\.com/i], ['Google Hosted Libraries', /ajax\.googleapis\.com/i], ['Bootstrap CDN', /(stackpath|maxcdn)\.bootstrapcdn\.com/i]];
+    var cdnHits = [], svc = [];
+    $('script[src],link[href]').forEach(function (e) {
+      var u = attr(e, 'src') || attr(e, 'href');
+      for (var i = 0; i < CDN.length; i++) if (CDN[i][1].test(u)) { cdnHits.push(CDN[i][0] + ': ' + u); break; }
+      if (/google\.com\/recaptcha|gstatic\.com\/recaptcha|recaptcha\.net/i.test(u)) svc.push('Google reCAPTCHA: ' + u);
+      else if (/maps\.googleapis\.com/i.test(u)) svc.push('Google Maps JavaScript API: ' + u);
+      else if (/assets\.calendly\.com/i.test(u)) svc.push('Calendly: ' + u);
+      else if (/embed\.typeform\.com/i.test(u)) svc.push('Typeform: ' + u);
+      else if (/connect\.facebook\.net\/[^/]+\/sdk\.js/i.test(u)) svc.push('Facebook SDK: ' + u);
+    });
+    $('iframe[src]').forEach(function (f) { var u = attr(f, 'src'); if (/calendly\.com|typeform\.com|google\.com\/recaptcha/i.test(u)) svc.push('Einbettung: ' + u); });
+    if (cdnHits.length) add('EXT_CDN', 'Externe Ressourcen', 'mittel', cdnHits.length + ' Datei(en) von fremden CDNs/Schriftdiensten',
+      'Skripte, Styles oder Schriften werden von Servern Dritter geladen. Dabei wird die IP-Adresse der Besucher an diese übertragen.', cdnHits);
+    if (svc.length) add('EXT_SERVICES', 'Externe Ressourcen', 'mittel', svc.length + ' externe(r) Dienst(e) beim Seitenaufruf',
+      'Diese Dienste (z. B. reCAPTCHA, Maps-API, Terminbuchung) laden beim Aufruf von Servern der Anbieter.', svc);
+
     // Barrierefreiheit (automatisch prüfbare Teilmenge, WCAG 2.1)
     var htmlEl = doc.documentElement;
     if (!/<html[^>]*\slang\s*=/i.test(html) && !attr(htmlEl, 'lang')) add('A11Y_LANG', 'Barrierefreiheit', 'mittel',
@@ -130,6 +150,21 @@
     var blank = $('a[target="_blank"]').filter(function (a) { return /^https?:/i.test(attr(a, 'href')) && !/noopener|noreferrer/i.test(attr(a, 'rel')); });
     if (blank.length) add('SEC_NOOPENER', 'Sicherheit / SSL', 'niedrig', blank.length + ' externe(r) Link(s) mit target="_blank" ohne rel="noopener"',
       'Ältere Browser erlauben der geöffneten Seite den Zugriff auf Ihr Fenster.', blank.map(function (e) { return short(e); }));
+
+    // Auffindbarkeit (SEO-Grundlagen)
+    var tl = (doc.title || '').trim().length;
+    if (tl && (tl > 70 || tl < 15)) add('SEO_TITLE_LEN', 'Auffindbarkeit (SEO)', 'niedrig', 'Seitentitel ist ' + (tl > 70 ? 'zu lang' : 'sehr kurz') + ' (' + tl + ' Zeichen)',
+      'Google zeigt meist nur die ersten ca. 60 Zeichen. Empfohlen sind etwa 30–65 Zeichen.', [doc.title.trim()]);
+    var md = doc.querySelector('meta[name="description" i]');
+    if (!md || !attr(md, 'content').trim()) add('SEO_META_DESC', 'Auffindbarkeit (SEO)', 'niedrig', 'Keine Meta-Beschreibung',
+      'Ohne Beschreibung wählt Google selbst einen Textausschnitt für das Suchergebnis.');
+    var rb = doc.querySelector('meta[name="robots" i]');
+    if (rb && /noindex/i.test(attr(rb, 'content'))) add('SEO_NOINDEX', 'Auffindbarkeit (SEO)', 'hoch', 'Seite ist für Suchmaschinen gesperrt (noindex)',
+      'Diese Seite wird von Google nicht in die Suchergebnisse aufgenommen. Oft ein vergessener Rest aus der Entwicklungsphase.', [short(rb)]);
+    var h1n = hs.filter(function (x) { return x === 1; }).length;
+    if (h1n > 1) add('SEO_MULTI_H1', 'Auffindbarkeit (SEO)', 'niedrig', h1n + ' Hauptüberschriften (h1)', 'Eine eindeutige h1 pro Seite macht das Thema klarer.');
+    if (!doc.querySelector('meta[property="og:title"]')) add('SEO_OG', 'Auffindbarkeit (SEO)', 'info', 'Keine Vorschau-Angaben für geteilte Links (Open Graph)',
+      'Beim Teilen in WhatsApp, Facebook oder LinkedIn werden Titel und Bild dann zufällig gewählt.');
 
     var order = { hoch: 0, mittel: 1, niedrig: 2, info: 3 };
     F.sort(function (a, b) { return order[a.sev] - order[b.sev]; });

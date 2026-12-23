@@ -52,3 +52,10 @@ label.one{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weigh
 .for{list-style:none;padding:0}.for li{margin:.45rem 0}
 .note b{display:block}.note .warn{color:#8a3b00}
 .note div{margin-top:6px}
+#jetzt{margin-top:1.6rem}#jetzt h2{margin-top:.3rem}
+.stickybar{display:none}
+@media(max-width:600px){
+  .stickybar{display:flex;justify-content:space-between;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--g);color:#fff;text-decoration:none;padding:12px 16px;font-size:.95rem;box-shadow:0 -2px 10px rgba(0,0,0,.15)}
+  .stickybar.hide{display:none}
+  body{padding-bottom:56px}
+}

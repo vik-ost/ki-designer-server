@@ -87,6 +87,9 @@
       <label>Datum des Bescheids*<input type="date" name="bescheidDatum" required></label>
       <label id="vzLabel">Letzter Veranlagungszeitraum*<input name="veranlagungszeitraum" placeholder="2021 bis 2023"></label>
       <label>Unterzeichner/in (Name, Funktion)<input name="unterzeichner" placeholder="Petra Kasse, Kassenwartin"></label>
+      <label class="span2">Dankestext für die Rückseite (optional – wird als eigene Seite hinter Seite 1 eingefügt, zum beidseitigen Druck;
+        <code>{name}</code> wird durch den Spendernamen ersetzt)
+        <textarea name="dankText" rows="3" placeholder="vielen Dank für deine Unterstützung im vergangenen Jahr! Mit deiner Spende konnten wir neue Trikots für die Jugend anschaffen."></textarea></label>
       <label class="inline span2"><input type="checkbox" name="beitraegeNichtAbziehbar">
         Mitgliedsbeiträge unseres Vereins sind steuerlich <strong>nicht</strong> abziehbar
         (z. B. Sport-, Kultur-Freizeit-, Heimatvereine – § 10b Abs. 1 Satz 8 EStG). Dann werden Beiträge nicht bescheinigt.</label>
@@ -124,6 +127,13 @@
       <label>Ausschließen, wenn Name/Zweck enthält (kommagetrennt)<input id="exclude"></label>
     </div>
     <p class="muted small">Nur Zahlungseingänge werden berücksichtigt. Spender werden über IBAN und Namen zusammengefasst.</p>
+    <details class="addrimport"><summary><strong>Adressen auf einmal importieren</strong> (statt einzeln eintippen)</summary>
+      <p class="small muted">CSV oder aus Excel gespeicherte Liste mit den Spalten <code>Name; Straße; PLZ; Ort</code> (optional <code>IBAN</code>,
+        oder <code>Vorname</code>/<code>Nachname</code> getrennt). Zugeordnet wird über IBAN, sonst über den Namen – auch bei „Nachname, Vorname“.
+        Die Adressen bleiben nur in diesem Browser gespeichert. <a href="#" id="addrSample">Beispiel ansehen</a></p>
+      <label class="link">Adressliste auswählen<input type="file" id="addrFile" accept=".csv,.txt" hidden></label>
+      <div id="addrInfo"></div>
+    </details>
     <div id="summary" class="summary"></div>
     <div id="donors"></div>
   </section>
@@ -221,6 +231,10 @@
       werden Beiträge automatisch erkannt und nicht bescheinigt.</p></details>
     <details><summary>Brauche ich bei Spenden bis 300 € überhaupt eine Bestätigung?</summary><p>Dem Spender genügt oft der vereinfachte Nachweis. Viele wünschen sich
       trotzdem eine Bestätigung – und für mehrere Spenden im Jahr ist die Sammelbestätigung der übliche Weg.</p></details>
+    <details><summary>Muss ich jede Spenderadresse eintippen?</summary><p>Nein. Du kannst eine Adressliste (CSV oder aus Excel gespeichert) importieren;
+      sie wird über IBAN oder Namen den Spendern zugeordnet und für das nächste Jahr im Browser gemerkt.</p></details>
+    <details><summary>Kann ich mich bei den Spendern bedanken?</summary><p>Ja – aber laut BMF nur auf der Rückseite. Kassenwart-Kit fügt deinen Dankestext
+      als eigene Seite hinter Seite 1 ein, sodass er beim beidseitigen Druck hinten steht.</p></details>
     <details><summary>Ist das ein Abo?</summary><p>Nein. Du zahlst einmal (39 € oder 59 €, Endpreis), der Pass gilt 12 Monate und verlängert sich nicht automatisch.</p></details>
     <details><summary>Was, wenn etwas nicht klappt?</summary><p>Schreib an <a href="mailto:oster.viktor@googlemail.com">oster.viktor@googlemail.com</a> –
       in der Beta-Phase wird jede Rückmeldung persönlich beantwortet.</p></details>
@@ -233,6 +247,7 @@
       <li><a href="ratgeber/sammelbestaetigung-erstellen.html">Sammelbestätigung über Geldzuwendungen erstellen – Schritt für Schritt</a></li>
       <li><a href="ratgeber/sparkasse-csv-spendenbescheinigung.html">Sparkasse CSV-Export zu Spendenbescheinigungen</a></li>
       <li><a href="ratgeber/zuwendungsbestaetigung-pflichtangaben.html">Zuwendungsbestätigung: Pflichtangaben &amp; typische Fehler</a></li>
+      <li><a href="ratgeber/dankschreiben-spender-verein.html">Dankschreiben an Spender: Darf der Dank auf die Bestätigung?</a></li>
       <li><a href="ratgeber/sepa-lastschrift-mitgliedsbeitraege.html">Mitgliedsbeiträge per SEPA-Lastschrift einziehen (pain.008.001.08)</a></li>
     </ul>
   </section>

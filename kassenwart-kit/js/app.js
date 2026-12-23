@@ -262,7 +262,11 @@
     if (!S.demo && !hasLicense() && usage() + jobs.length > CFG.FREE_LIMIT) {
       const m = `Die kostenlose Version erstellt ${CFG.FREE_LIMIT} Bestätigungen pro Jahr (bereits genutzt: ${usage()}). ` +
         `Für ${jobs.length} weitere Bestätigungen bitte einen Pass aktivieren.`;
-      $('#genWarn').innerHTML = `<ul class="warnlist"><li>${esc(m)}</li></ul>`; notify(m, 'warn');
+      $('#genWarn').innerHTML = `<div class="upsell"><p><strong>${esc(m)}</strong></p>
+        <p>Mit dem <strong>Saison-Pass (39 €, einmalig, 12 Monate)</strong> erstellst du alle ${jobs.length} Bestätigungen sofort –
+        deine Auswahl und Adressen bleiben erhalten. <a class="btn primary small" href="#preise">Pass holen</a></p>
+        <p class="small muted">Tipp: Spender mit nur einer kleinen Spende kannst du auch abwählen und ihnen den vereinfachten Nachweis (bis 300 €) empfehlen.</p></div>`;
+      notify(m, 'warn');
       $('#license').scrollIntoView({ behavior: 'smooth' }); return;
     }
     const year = ($('#to').value || todayIso()).slice(0, 4);
@@ -278,8 +282,8 @@
         const txs = doc.txs.map((t) => ({ date: t.date, amount: t.amount, art: S.art[t.id], verzicht: !!S.verzicht[t.id] }));
         const nrStr = `${year}-${String(nr).padStart(3, '0')}`;
         let bytes;
-        if (doc.type === 'einzel') bytes = await KKPdf.buildEinzel(window.PDFLib, { verein: S.verein, donor, tx: txs[0], nr: nrStr, ausstellDatum, watermark: S.demo ? WM : '' });
-        else bytes = await KKPdf.buildSammel(window.PDFLib, { verein: S.verein, donor, txs, period, nr: nrStr, ausstellDatum, watermark: S.demo ? WM : '' });
+        if (doc.type === 'einzel') bytes = await KKPdf.buildEinzel(window.PDFLib, { verein: S.verein, donor, tx: txs[0], nr: nrStr, ausstellDatum, watermark: S.demo ? WM : '', thanks: S.verein.dankText });
+        else bytes = await KKPdf.buildSammel(window.PDFLib, { verein: S.verein, donor, txs, period, nr: nrStr, ausstellDatum, watermark: S.demo ? WM : '', thanks: S.verein.dankText });
         const fname = `${S.demo ? 'MUSTER_' : ''}${nrStr}_${doc.type === 'einzel' ? 'Zuwendungsbestaetigung' : 'Sammelbestaetigung'}_${KK.safeFileName(d.name)}.pdf`;
         files[fname] = bytes;
         const total = KK.round2(txs.reduce((s, t) => s + t.amount, 0));
@@ -311,6 +315,57 @@
   $('#genZip').addEventListener('click', () => generate(S.groups));
 
   // ------------------------------------------------------------ Start
+  // ------------------------------------------------------------ Adressliste importieren
+  function importAddresses(text) {
+    const rows = KK.parseCSV(text);
+    if (rows.length < 2) return { error: 'Die Datei enthält keine Adressen.' };
+    const head = rows[0].map(KK.normalizeHeader);
+    const col = (names) => head.findIndex((h) => names.includes(h));
+    const c = { name: col(['name', 'spender', 'mitglied', 'vollername', 'kontoinhaber']), vor: col(['vorname']), nach: col(['nachname', 'familienname']),
+      str: col(['strasse', 'strassehausnummer', 'strasseundhausnummer', 'adresse', 'anschrift', 'str']), plz: col(['plz', 'postleitzahl']),
+      ort: col(['ort', 'wohnort', 'stadt']), iban: col(['iban']) };
+    if ((c.name < 0 && c.nach < 0) || c.str < 0) return { error: 'Spalten „Name“ (oder „Nachname“) und „Straße“ werden benötigt.' };
+    const byIban = {}, byName = {};
+    for (const r of rows.slice(1)) {
+      const g = (i) => (i >= 0 ? String(r[i] || '').trim() : '');
+      const name = c.name >= 0 ? g(c.name) : (g(c.vor) + ' ' + g(c.nach)).trim();
+      const address = [g(c.str), (g(c.plz) + ' ' + g(c.ort)).trim()].filter(Boolean).join('\n');
+      if (!name || !address) continue;
+      const iban = g(c.iban).replace(/\s/g, '').toUpperCase();
+      if (iban) byIban['i:' + iban] = address;
+      const k = KK.nameKey(name); if (k) byName[k] = address;
+    }
+    let matched = 0; const missing = [];
+    for (const gr of S.groups) {
+      const d = S.donor[gr.key];
+      const addr = byIban['i:' + gr.iban] || byName[KK.nameKey(d.name)] || byName[KK.nameKey(gr.name)] ||
+        gr.txs.map((t) => byName[KK.nameKey(t.name)]).find(Boolean);
+      if (addr) { d.address = addr; S.addresses[gr.key] = { name: d.name, address: addr }; matched++; }
+      else if (!d.address) missing.push(d.name);
+    }
+    store.set('kk.addresses', S.addresses);
+    return { matched, missing, total: S.groups.length };
+  }
+  function showImport(res) {
+    if (res.error) { $('#addrInfo').innerHTML = `<p class="err">${esc(res.error)}</p>`; return; }
+    notify(`${res.matched} von ${res.total} Spendern eine Adresse zugeordnet.`, 'ok');
+    $('.addrimport').open = true;
+    $('#addrInfo').innerHTML = `<p class="ok">${res.matched} von ${res.total} Spendern eine Adresse zugeordnet.</p>` +
+      (res.missing.length ? `<p class="small">Noch ohne Adresse: ${res.missing.map(esc).join(', ')}</p>` : '');
+    const open = $$('details.donor[open]').map((x) => x.dataset.key);
+    renderDonors();
+    $$('details.donor').forEach((x) => { x.open = open.includes(x.dataset.key); });
+  }
+  $('#addrFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    showImport(importAddresses(KK.decodeBytes(new Uint8Array(await f.arrayBuffer())).text));
+    e.target.value = '';
+  });
+  $('#addrSample').addEventListener('click', (e) => {
+    e.preventDefault();
+    window.KKUI.offerFiles('#addrInfo', [{ name: 'adressen-vorlage.csv', blob: new Blob([window.KK_sampleBytes('adressen-vorlage.csv')], { type: 'text/csv' }) }], 'Vorlage:');
+  });
+
   // ------------------------------------------------------------ Demo (fiktive Daten, Wasserzeichen, zählt nicht)
   const WM = 'MUSTER - Beispieldaten';
   const DEMO_VEREIN = { name: 'TSV Musterstadt 1900 e.V. (Beispiel)', ort: 'Musterstadt', anschrift: 'Sportplatzweg 1\n12345 Musterstadt',

@@ -90,6 +90,23 @@
     }
   }
 
+  /** Dankesseite als Rückseite von Seite 1 (Dank ist laut BMF nur auf der Rückseite erlaubt). */
+  function thanksPage(d, o) {
+    const text = String(o.thanks || '').trim();
+    if (!text) return;
+    const pg = d.pdf.insertPage(1, A4);
+    const keep = d.page, keepY = d.y;
+    d.page = pg; d.y = A4[1] - 110;
+    d.para('Liebe/r ' + o.donor.name + ',', { size: 12 });
+    d.y -= 10;
+    d.para(text.replace(/\{name\}/g, o.donor.name), { size: 11 });
+    d.y -= 24;
+    d.para(o.verein.unterzeichner || o.verein.name, { size: 11 });
+    d.para(o.verein.name, { size: 9 });
+    d.textAt('Rückseite der Zuwendungsbestätigung – bitte beidseitig drucken', L, 40, 7);
+    d.page = keep; d.y = keepY;
+  }
+
   async function newDoc(PDFLib, title) {
     const pdf = await PDFLib.PDFDocument.create();
     pdf.setTitle(sanitize(title)); pdf.setCreator('Kassenwart-Kit'); pdf.setProducer('Kassenwart-Kit (pdf-lib)');
@@ -208,6 +225,7 @@
     befreiungBlock(d, v);
     signature(d, v, o.ausstellDatum);
     hinweis(d);
+    thanksPage(d, o);
     watermark(d, o.watermark);
     return d.pdf.save();
   }
@@ -271,6 +289,7 @@
     d.textAt('Gesamtsumme', L + 4, d.y - 12.5, 9.5, true);
     const st = KK.formatEuro(total);
     d.textAt(st, R - 4 - d.f.bold.widthOfTextAtSize(st, 9.5), d.y - 12.5, 9.5, true);
+    thanksPage(d, o);
     watermark(d, o.watermark);
     return d.pdf.save();
   }

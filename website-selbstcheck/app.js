@@ -3,6 +3,7 @@
   var STORE_KEY = 'wsc_unlock_v1';
   var guides = null;      // entschlüsselte Pro-Anleitungen
   var lastResult = null;
+  var pages = []; // Übersicht aller in dieser Sitzung geprüften Seiten
   var SEV_LABEL = { hoch: 'hoch', mittel: 'mittel', niedrig: 'niedrig', info: 'Info' };
 
   function $(id) { return document.getElementById(id); }
@@ -80,9 +81,18 @@
     }
   }
 
+  function renderPages() {
+    var el = $('pages');
+    if (pages.length < 2) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = '<h3>Geprüfte Seiten (' + pages.length + ')</h3><table><thead><tr><th>Seite</th><th>Score</th><th>hoch</th><th>mittel</th></tr></thead><tbody>' +
+      pages.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td><b>' + p.score + '</b></td><td>' + p.stats.hoch + '</td><td>' + p.stats.mittel + '</td></tr>'; }).join('') +
+      '</tbody></table><p class="small">Tipp: Startseite, Kontakt und Shop/Checkout einzeln prüfen. Die Liste gilt nur für diese Sitzung.</p>';
+  }
+
   function makeReport() {
     var r = lastResult; if (!r) return;
-    var lines = ['WEBSITE-SELBSTCHECK – technischer Bericht', 'Datum: ' + new Date().toLocaleString('de-DE'),
+    var lines = ['WEBSITE-SELBSTCHECK – technischer Bericht', 'Seite: ' + (r.name || '-'), 'Datum: ' + new Date().toLocaleString('de-DE'),
       'Score: ' + r.score + '/100 (' + r.stats.hoch + ' hoch, ' + r.stats.mittel + ' mittel, ' + r.stats.niedrig + ' niedrig)', ''];
     r.findings.forEach(function (f, i) {
       lines.push((i + 1) + '. [' + f.sev.toUpperCase() + '] ' + f.title, '   ' + f.detail);
@@ -90,6 +100,7 @@
       var g = guides && guides[f.id]; if (g) { lines.push('   Lösung: ' + g.t); g.s.forEach(function (s) { lines.push('   • ' + s); }); }
       lines.push('');
     });
+    if (pages.length > 1) { lines.push('Übersicht aller geprüften Seiten:'); pages.forEach(function (p) { lines.push('  ' + p.score + '/100  ' + p.name); }); lines.push(''); }
     lines.push('Hinweis: Nur technische Befunde aus dem Quelltext, keine Rechtsberatung.');
     var ta = $('reportText'); ta.value = lines.join('\n'); ta.hidden = false; ta.focus(); ta.select();
     try { if (navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(function () {}); } catch (e) { /* ignorieren */ }
@@ -101,7 +112,12 @@
     if (!src.trim()) { m.textContent = 'Bitte zuerst den Quelltext einfügen oder eine HTML-Datei wählen.'; m.className = 'msg err'; return; }
     if (!/<(html|head|body|div|a|script|link|img)\b/i.test(src)) { m.textContent = 'Das sieht nicht nach HTML-Quelltext aus. Anleitung siehe oben.'; m.className = 'msg err'; return; }
     m.textContent = ''; m.className = 'msg';
-    render(window.WebsiteCheck.check(src));
+    var r = window.WebsiteCheck.check(src);
+    var t = (/<title[^>]*>([^<]*)<\/title>/i.exec(src) || [])[1];
+    r.name = (t && t.trim()) || ('Seite ' + (pages.length + 1));
+    pages = pages.filter(function (p) { return p.name !== r.name; }).concat([{ name: r.name, score: r.score, stats: r.stats }]);
+    renderPages();
+    render(r);
     $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 

@@ -57,6 +57,15 @@
   }
   freeTools();
 
+  // Mobile Kaufleiste ausblenden, solange der Kaufbereich sichtbar ist oder freigeschaltet wurde
+  (function () {
+    var bar = $("stickybar"), kauf = $("kaufen");
+    if (!bar || !kauf || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { bar.classList.toggle("hide", e.isIntersecting || !$("premium").hidden); });
+    }).observe(kauf);
+  })();
+
   // ---------- Kauf-Link erst nach Pflicht-Häkchen ----------
   var buy = $("buy"), consent = $("consent");
   function gate() {

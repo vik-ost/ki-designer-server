@@ -57,6 +57,17 @@
   </section>
 
 
+
+  <section class="card" id="fuer-wen">
+    <h2>Für wen ist das MietKit?</h2>
+    <div class="grid3 tight usecases">
+      <div id="anhaenger"><h3>Mietvertrag für einen PKW-Anhänger</h3><p>Mit Klauseln zu Fahrerlaubnis, Beladung und zulässigem Gesamtgewicht, Versicherung und Bußgeldern. Dazu ein Protokoll mit HU-Plakette, Beleuchtung, Reifen und Kupplung. <a href="#gratis" data-typ="anhaenger">Checkliste ansehen</a></p></div>
+      <div id="huepfburg"><h3>Mietvertrag für Hüpfburg & Partyzubehör</h3><p>Regelt Aufbau, Aufsicht, Regen und Unwetter mit wählbarer Storno-Regel sowie eine Reinigungspauschale. <a href="#gratis" data-typ="party">Checkliste ansehen</a></p></div>
+      <div id="werkzeug"><h3>Mietvertrag für Werkzeug & Maschinen</h3><p>Regelt den bestimmungsgemäßen Gebrauch, Verschleißteile und Verhalten bei Störungen. Das Protokoll erfasst Probelauf, Kabel bzw. Akku und Betriebsstunden. <a href="#gratis" data-typ="werkzeug">Checkliste ansehen</a></p></div>
+      <div id="lastenrad"><h3>Mietvertrag für Fahrrad, E-Bike & Lastenrad</h3><p>Regelt Zuladung, Kindertransport, Diebstahl und den Umgang mit dem Akku. Das Protokoll erfasst Bremsen, Licht, Schloss und Ladestand. <a href="#gratis" data-typ="rad">Checkliste ansehen</a></p></div>
+      <div id="sonstiges"><h3>Mietvertrag für alles andere</h3><p>Für Beamer, Dachbox, Zelt, Kamera oder Musikanlage gibt es die allgemeine Variante mit freiem Zubehör- und Vorschadenfeld. <a href="#gratis" data-typ="allgemein">Checkliste ansehen</a></p></div>
+    </div>
+  </section>
   <section class="card" id="gratis">
     <h2>Gratis: Übergabe-Checkliste zum Abhaken</h2>
     <p class="muted">Vor der Übergabe gemeinsam durchgehen – hier kostenlos und ohne Anmeldung. Im MietKit wird daraus ein unterschriebenes Protokoll mit deinen Daten.</p>
@@ -68,6 +79,9 @@
     </label>
     <ul class="gcheck" id="g_list"></ul>
     <p class="small muted" id="g_count"></p>
+    <button type="button" class="btn ghost" id="g_copy">Checkliste kopieren (z. B. für WhatsApp)</button>
+    <p class="small muted" id="g_msg" role="status"></p>
+    <textarea id="g_box" readonly hidden aria-label="Checkliste als Text"></textarea>
   </section>
   <section class="card" id="rechner">
     <h2>Kostenlos: Was sollte ich pro Tag verlangen?</h2>
@@ -167,6 +181,7 @@
     <p><b>Muster-Widerrufsformular:</b> An Viktor Oster, Römerstraße 59, 55252 Mainz-Kastel, oster.viktor@googlemail.com: Hiermit widerrufe(n) ich/wir den von mir/uns abgeschlossenen Vertrag über den Kauf des folgenden digitalen Inhalts: MietKit – Bestellt am: ___ – Name: ___ – Anschrift: ___ – Datum: ___</p>
   </section>
 </main>
+<div class="stickybuy" id="stickybuy" hidden><span>MietKit: Vertrag, Protokoll & Kaution – <b>7,90 €</b></span><a class="btn" href="#kaufen">Freischalten</a></div>
 <footer class="wrap small muted"><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#agb">AGB</a> · <a href="#widerruf">Widerruf</a></footer>
 <script src="premium.js"></script>
 <script src="app.js"></script>

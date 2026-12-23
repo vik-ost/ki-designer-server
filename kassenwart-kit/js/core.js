@@ -352,6 +352,6 @@
     decodeBytes, parseCSV, detectDelimiter, normalizeHeader, BANK_PROFILES, FIELDS, FIELD_LABELS, GENERIC,
     findHeaderRow, detectBank, mappingComplete, parseAmount, parseDate, formatDateDE, formatEuro,
     extractTransactions, filterTransactions, DEFAULT_EXCLUDE, suggestArt, groupByDonor, betragInWorten,
-    intToWords, vereinWarnings, licenseFormatValid, safeFileName, round2,
+    intToWords, vereinWarnings, nameKey, licenseFormatValid, safeFileName, round2,
   };
 });

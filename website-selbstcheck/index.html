@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Website prüfen: Google Fonts, Cookie-Tracker &amp; Barrierefreiheit – kostenloser Selbstcheck im Browser</title>
+<title>Website kostenlos prüfen: Google Fonts, Tracker &amp; Barrierefreiheit</title>
 <meta name="claude:search" content="Browser-Werkzeug zum Selbstprüfen der eigenen Website: HTML-Quelltext einfügen und auf externe Google Fonts, Tracker ohne Einwilligung, Barrierefreiheits-Grundlagen und unsichere Links prüfen lassen; Punktzahl und Befundliste gratis, Anleitungen in der Pro-Version. Technischer Prüfbericht-Look ähnlich einem SEO-Checker.">
 <meta name="description" content="Kostenloser Website-Check im Browser: Findet extern geladene Google Fonts, Tracker ohne Einwilligungs-Sperre, YouTube/Maps-Einbettungen, fehlende Alt-Texte und Labels (Barrierefreiheit) und http-Einbindungen – mit Fundstelle im Code. Ohne Upload, ohne Anmeldung.">
 <meta name="robots" content="index,follow">
@@ -41,7 +41,9 @@
     <li><b>Tracker</b> (Analytics, Meta-Pixel, Hotjar …) ohne erkennbare Einwilligungs-Sperre</li>
     <li><b>YouTube, Google Maps</b> und andere Einbettungen, die sofort laden</li>
     <li><b>Barrierefreiheit</b>: fehlende Alt-Texte, unbeschriftete Formulare und Buttons, Sprache, Zoom-Sperre, Überschriften</li>
+    <li><b>Fremde CDNs und Dienste</b> (Adobe Fonts, Font Awesome, jQuery-CDN, reCAPTCHA, Maps-API, Calendly …)</li>
     <li><b>Unverschlüsselte http://-Einbindungen</b> und fehlende Links zu Impressum und Datenschutz</li>
+    <li><b>Google-Auffindbarkeit</b>: Seitentitel, Meta-Beschreibung, versehentliches „noindex“, Link-Vorschau</li>
   </ul>
   <p class="privacy">🔒 Alles läuft <b>in Ihrem Browser</b>. Ihr Quelltext wird nicht hochgeladen, gespeichert oder versendet.</p>
   <p class="herocta"><a class="btn primary" href="#pruefen">Kostenlos prüfen</a> <a class="btn" href="#ratgeber">Ratgeber lesen</a></p>
@@ -64,6 +66,7 @@
     <button type="button" id="btnDemo" class="ghost">Beispielseite testen</button>
   </div>
   <p id="checkMsg" class="msg" role="status" aria-live="polite"></p>
+  <div id="pages" hidden></div>
   <div id="result" hidden aria-live="polite"></div>
   <div id="general"></div>
 </section>
@@ -77,7 +80,7 @@
     <li>Ins Filterfeld nacheinander eingeben: <code>gstatic</code>, <code>googleapis</code>, <code>googletagmanager</code>, <code>facebook</code>, <code>hotjar</code>, <code>youtube</code>.</li>
     <li>Erscheinen Einträge, lädt Ihre Seite diese Dienste <b>vor jeder Auswahl im Banner</b>. Das ist ein technischer Befund, den Sie mit Ihrem Webdesigner oder dem Anbieter Ihres Consent-Tools klären sollten.</li>
   </ol>
-  <p class="small">In Pro finden Sie zu jedem Befund eine solche Schritt-für-Schritt-Anleitung zur <b>Behebung</b>, insgesamt 20 Stück.</p>
+  <p class="small">In Pro finden Sie zu jedem Befund eine solche Schritt-für-Schritt-Anleitung zur <b>Behebung</b>, insgesamt 27 Stück.</p>
 </section>
 
 <section id="kaufen" class="wrap card">
@@ -86,7 +89,7 @@
     <div>
       <p class="price">12,00 € <small>Endpreis, einmalig, kein Abo</small></p>
       <ul>
-        <li><b>20 Schritt-für-Schritt-Anleitungen</b> zur Behebung, direkt unter jedem Befund, auch für WordPress, Elementor, Cookiebot, Usercentrics, Borlabs, Klaro</li>
+        <li><b>27 Schritt-für-Schritt-Anleitungen</b> zur Behebung, direkt unter jedem Befund, auch für WordPress, Elementor, Cookiebot, Usercentrics, Borlabs, Klaro</li>
         <li>Fertige <b>Code-Muster</b>, z. B. für lokal eingebundene Schriften, gesperrte Tracker oder 2-Klick-Videos</li>
         <li>2-Minuten-<b>Browser-Test</b>, mit dem Sie selbst prüfen, ob Tracker vor der Einwilligung laden</li>
         <li><b>Bericht</b> zum Kopieren oder Drucken, z. B. für Ihre Webagentur</li>

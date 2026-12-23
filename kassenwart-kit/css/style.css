@@ -72,3 +72,5 @@ nav.small a{margin:0 2px}
 .tablewrap{overflow-x:auto}table.compare td:first-child{font-weight:600}table.compare td:last-child{background:var(--accent2)}
 .calcout{background:var(--accent2);border-radius:10px;padding:10px 14px}.calcout .big{font-size:1.6rem}
 #faq details{border-bottom:1px solid var(--line);padding:8px 0}#faq summary{cursor:pointer;font-weight:600}
+.addrimport{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}.addrimport summary{cursor:pointer}
+.upsell{background:var(--warn);border:1px solid var(--warnline);border-radius:10px;padding:10px 14px}

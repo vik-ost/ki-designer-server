@@ -37,6 +37,29 @@
     $('g_count').textContent = n + ' von ' + boxes.length + ' Punkten geprüft' + (n === boxes.length && n ? ' – fertig! Im MietKit landet das mit Unterschriften im Protokoll.' : '');
   }
   $('g_typ').addEventListener('change', renderFree); $('g_list').addEventListener('change', countFree);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-typ]'); if (!a) return;
+    $('g_typ').value = a.getAttribute('data-typ'); renderFree();
+  });
+  $('g_copy').addEventListener('click', function () {
+    var sel = $('g_typ'), boxes = $('g_list').querySelectorAll('input');
+    var text = 'Übergabe-Checkliste: ' + sel.options[sel.selectedIndex].text + '\n' + Array.prototype.map.call(boxes, function (b, i) {
+      return (b.checked ? '[x] ' : '[ ] ') + FREE_CHECK[sel.value][i]; }).join('\n') + '\n\nDatum: ________  Fotos gemacht: [ ]';
+    var box = $('g_box'); box.value = text; box.hidden = false; box.select();
+    var ok = function () { $('g_msg').textContent = '✓ Kopiert – jetzt z. B. in WhatsApp einfügen.'; };
+    var manual = function () { $('g_msg').textContent = 'Text ist markiert – über „Kopieren“ im Menü übernehmen.'; };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, manual); else manual(); } catch (x) { manual(); }
+  });
+  // Kauf-Leiste unten einblenden, sobald der Kopfbereich verlassen ist und der Kaufbereich nicht sichtbar ist
+  (function () {
+    var bar = $('stickybuy'), hero = document.querySelector('.hero'), buyBox = $('kaufen');
+    function upd() {
+      var r = buyBox.getBoundingClientRect(), h = hero.getBoundingClientRect();
+      var unlocked = !$('app').hidden;
+      bar.hidden = unlocked || h.bottom > 0 || (r.top < window.innerHeight && r.bottom > 0);
+    }
+    window.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd();
+  })();
   renderFree();
 
   // ---------- Kauf-Button erst nach Widerrufs-Häkchen ----------
