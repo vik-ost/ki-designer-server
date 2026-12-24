@@ -62,6 +62,45 @@
   })();
   renderFree();
 
+
+  // ---------- Gratis-Kurzvertrag ----------
+  function kDate(v) {
+    if (!v) return '____________';
+    var d = new Date(v); if (isNaN(d)) return v;
+    var p = function (n) { return ('0' + n).slice(-2); };
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ' Uhr';
+  }
+  var kUrl = null, kText = '';
+  function renderKurz() {
+    var g = function (id, def) { var v = $(id).value.trim(); return v || def; };
+    var B = '____________';
+    var paras = [
+      ['1. Parteien', 'Vermieter: ' + g('k_v', B) + '\nMieter: ' + g('k_m', B)],
+      ['2. Mietgegenstand', g('k_g', B) + '\nDer Gegenstand wird in ordnungsgemäßem Zustand übergeben, soweit nachfolgend nichts anderes vermerkt ist: ____________'],
+      ['3. Mietzeit', 'Von ' + kDate($('k_b').value) + ' bis ' + kDate($('k_e').value) + '. Der Mieter gibt den Gegenstand pünktlich, vollständig und gereinigt zurück.'],
+      ['4. Mietpreis und Kaution', 'Mietpreis: ' + euro(+$('k_p').value || 0) + ' €. Kaution: ' + euro(+$('k_k').value || 0) + ' €, zahlbar bei Übergabe. Die Kaution wird nach ordnungsgemäßer Rückgabe zurückgezahlt; der Vermieter darf sie mit Forderungen aus diesem Vertrag verrechnen.'],
+      ['5. Sorgfalt und Haftung', 'Der Mieter behandelt den Gegenstand sorgfältig, überlässt ihn nicht Dritten und haftet für Schäden und Verlust während der Mietzeit, soweit er sie zu vertreten hat. Normale Abnutzung hat er nicht zu vertreten.']
+    ];
+    var h = '<h3>Kurz-Mietvertrag</h3>', t = 'KURZ-MIETVERTRAG\n';
+    paras.forEach(function (x) { h += '<h4>' + esc(x[0]) + '</h4><p>' + esc(x[1]) + '</p>'; t += '\n' + x[0] + '\n' + x[1] + '\n'; });
+    h += '<p>Ort, Datum: ____________</p><p>Unterschrift Vermieter: ____________ &nbsp; Unterschrift Mieter: ____________</p>';
+    t += '\nOrt, Datum: ____________\n\nUnterschrift Vermieter: ____________   Unterschrift Mieter: ____________\n\nErstellt mit MietKit (Gratis-Kurzvertrag). Allgemeines Muster, keine Rechtsberatung.';
+    $('k_doc').innerHTML = h; kText = t;
+    try {
+      if (kUrl) URL.revokeObjectURL(kUrl);
+      kUrl = URL.createObjectURL(new Blob(['<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kurz-Mietvertrag</title><style>body{font-family:Georgia,serif;max-width:760px;margin:24px auto;padding:0 16px;line-height:1.45}h3{text-align:center;font-family:sans-serif}h4{font-family:sans-serif;margin:14px 0 4px}p{white-space:pre-wrap;margin:0 0 8px}</style></head><body>' + h + '<p style="font-size:11px;color:#666;margin-top:30px">Erstellt mit MietKit (Gratis-Kurzvertrag) – allgemeines Muster, keine Rechtsberatung im Einzelfall.</p></body></html>'], { type: 'text/html' }));
+      $('k_tab').href = kUrl;
+    } catch (e) { $('k_tab').hidden = true; }
+  }
+  ['k_v', 'k_m', 'k_g', 'k_b', 'k_e', 'k_p', 'k_k'].forEach(function (id) { $(id).addEventListener('input', renderKurz); $(id).addEventListener('change', renderKurz); });
+  $('k_copy').addEventListener('click', function () {
+    var box = $('k_box'); box.value = kText; box.hidden = false; box.select();
+    var ok = function () { $('k_msg').textContent = '✓ Kopiert.'; };
+    var manual = function () { $('k_msg').textContent = 'Text ist markiert – über „Kopieren“ im Menü übernehmen.'; };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(kText).then(ok, manual); else manual(); } catch (x) { manual(); }
+  });
+  renderKurz();
+
   // ---------- Kauf-Button erst nach Widerrufs-Häkchen ----------
   var buy = $('buy'), consent = $('consent');
   function syncBuy() {

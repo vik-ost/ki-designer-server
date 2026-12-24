@@ -93,6 +93,18 @@
         purpose: ['verwendungszweck'], amount: ['betrag'], text: ['buchungstext'] },
     },
     {
+      id: 'deutschebank', name: 'Deutsche Bank / Postbank (Format bitte prüfen)',
+      sig: ['buchungstag', 'beguenstigterauftraggeber'],
+      map: { date: ['buchungstag'], name: ['beguenstigterauftraggeber'], iban: ['iban', 'ibankontonummer'],
+        purpose: ['verwendungszweck'], amount: ['betrag', 'betrageur'], credit: ['haben', 'habeneur'], debit: ['soll', 'solleur'] },
+    },
+    {
+      id: 'comdirect', name: 'comdirect (Format bitte prüfen)',
+      sig: ['buchungstag', 'vorgang', 'buchungstext', 'umsatzineur'],
+      map: { date: ['buchungstag'], name: [], iban: [], purpose: ['buchungstext'], amount: ['umsatzineur'] },
+      nameFromPurpose: true,
+    },
+    {
       id: 'commerzbank', name: 'Commerzbank (bitte Spaltenabgleich prüfen)',
       sig: ['buchungstag', 'umsatzart', 'buchungstext', 'betrag'],
       // Commerzbank liefert keinen separaten Namen – Name steckt im Buchungstext.
@@ -110,10 +122,12 @@
     iban: ['kontonummeriban', 'ibanzahlungsbeteiligter', 'iban', 'ibanauftraggeberkonto', 'kontonummer'],
     purpose: ['verwendungszweck', 'buchungstext', 'zweck', 'beschreibung'],
     amount: ['betrag', 'betrageur', 'umsatz', 'umsatzineur', 'amount'],
+    credit: ['haben', 'habeneur', 'eingang', 'gutschrift'],
+    debit: ['soll', 'solleur', 'ausgang', 'belastung'],
   };
-  const FIELDS = ['date', 'name', 'iban', 'purpose', 'amount'];
+  const FIELDS = ['date', 'name', 'iban', 'purpose', 'amount', 'credit', 'debit'];
   const FIELD_LABELS = { date: 'Buchungsdatum', name: 'Name Spender/Auftraggeber', iban: 'IBAN Spender',
-    purpose: 'Verwendungszweck', amount: 'Betrag' };
+    purpose: 'Verwendungszweck', amount: 'Betrag (+/-)', credit: 'oder: Haben/Eingang', debit: 'und: Soll/Ausgang' };
 
   function findHeaderRow(rows) {
     const known = new Set([].concat(...Object.values(GENERIC), ...BANK_PROFILES.map((p) => p.sig)));
@@ -150,7 +164,7 @@
     return { bank: null, mapping, headerIndex, nameFromPurpose: false };
   }
 
-  function mappingComplete(m) { return m.date >= 0 && m.amount >= 0 && (m.name >= 0 || m.iban >= 0 || m.purpose >= 0); }
+  function mappingComplete(m) { return m.date >= 0 && (m.amount >= 0 || m.credit >= 0) && (m.name >= 0 || m.iban >= 0 || m.purpose >= 0); }
 
   // ---------------------------------------------------------------- Werte
   function parseAmount(s) {
@@ -200,6 +214,8 @@
   /** Commerzbank: Name grob aus dem Buchungstext raten (erste Wörter vor typischen Schlüsselwörtern). */
   function guessNameFromText(t) {
     const s = cleanName(t);
+    const ag = s.match(/Auftraggeber:\s*(.+?)\s+(?:Buchungstext|Empf[aä]nger|Ref\.|$)/i);   // comdirect
+    if (ag) return ag[1].trim();
     const cut = s.split(/\s(?:Spende|Mitgliedsbeitrag|Beitrag|End-to-End|SVWZ|Verwendungszweck|IBAN|BIC|Ref\.?|Kd\.?)/i)[0];
     return cut.split(' ').slice(0, 4).join(' ');
   }
@@ -212,7 +228,12 @@
       const r = rows[i];
       const get = (k) => (m[k] >= 0 ? (r[m[k]] || '').trim() : '');
       const date = parseDate(get('date'));
-      const amount = parseAmount(get('amount'));
+      let amount = parseAmount(get('amount'));
+      if ((m.amount < 0 || isNaN(amount)) && m.credit >= 0) {
+        // Getrennte Soll-/Haben-Spalten (z. B. Deutsche Bank): Eingang positiv, Ausgang negativ
+        const cr = parseAmount(get('credit')), db = m.debit >= 0 ? parseAmount(get('debit')) : NaN;
+        amount = !isNaN(cr) && cr !== 0 ? Math.abs(cr) : (!isNaN(db) ? -Math.abs(db) : NaN);
+      }
       if (!date || isNaN(amount)) continue;
       if (m.status >= 0 && /vorgemerkt/i.test(get('status'))) continue;
       const purpose = cleanName(get('purpose'));

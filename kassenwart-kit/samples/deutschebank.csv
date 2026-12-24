@@ -1,0 +1,7 @@
+Umsätze Girokonto;Zeitraum: 01.01.2026 - 31.12.2026
+Buchungstag;Wert;Umsatzart;Begünstigter / Auftraggeber;Verwendungszweck;IBAN;BIC;Kundenreferenz;Mandatsreferenz ;Gläubiger ID;Fremde Gebühren;Betrag;Abweichender Empfänger;Anzahl der Aufträge;Anzahl der Schecks;Soll;Haben;Währung
+15.01.2026;15.01.2026;SEPA-Überweisung von;Erika Mustermann;Spende Jugendarbeit;DE89370400440532013000;COBADEFFXXX;;;;;;;;;;50,00;EUR
+03.02.2026;03.02.2026;SEPA-Überweisung von;Max Mustermann;Mitgliedsbeitrag 2026;DE75512108001245126199;;;;;;;;;;;60,00;EUR
+10.04.2026;10.04.2026;SEPA-Lastschrift;Sportartikel Müller;Rechnung 4711 Trikots;DE44500105175407324931;;;;;;;;;;-389,90;;EUR
+01.06.2026;01.06.2026;SEPA-Überweisung von;Jürgen Weiß;Spende fuer neue Tore;DE91100000000123456789;;;;;;;;;;;1.234,56;EUR
+Kontostand;31.12.2026;;;2.345,67;EUR

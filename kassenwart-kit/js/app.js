@@ -74,7 +74,7 @@
     $('#detectInfo').innerHTML = `<p class="ok">Datei <strong>${esc(label)}</strong> geladen (${encoding}, ${S.rows.length} Zeilen).
       Erkannt: <strong>${esc(bank)}</strong>.</p>`;
     renderMapping();
-    if (S.det.bank && KK.mappingComplete(S.det.mapping) && S.det.bank.id !== 'commerzbank') applyMapping();
+    if (S.det.bank && KK.mappingComplete(S.det.mapping) && !/prüfen/.test(S.det.bank.name)) applyMapping();
   }
   function renderMapping() {
     const headers = S.rows[S.det.headerIndex] || [];
@@ -302,6 +302,16 @@
         out.push({ name: `Zuwendungsbestaetigungen_${year}.zip`, blob: new Blob([window.fflate.zipSync(files, { level: 6 })], { type: 'application/zip' }),
           note: '(alle zusammen – funktioniert je nach Browser nur außerhalb der Vorschau)' });
       }
+      if (names.length > 1) {
+        // Alle Bestätigungen in einer Datei – praktisch zum Drucken in einem Rutsch
+        const all = await window.PDFLib.PDFDocument.create();
+        for (const n of names) {
+          const src = await window.PDFLib.PDFDocument.load(files[n]);
+          (await all.copyPages(src, src.getPageIndices())).forEach((pg) => all.addPage(pg));
+        }
+        out.unshift({ name: `${S.demo ? 'MUSTER_' : ''}Alle_Bestaetigungen_${year}_zum_Drucken.pdf`, blob: new Blob([await all.save()], { type: 'application/pdf' }),
+          note: '(alle in einer Datei – einmal drucken, fertig)' });
+      }
       window.KKUI.offerFiles('#genResult', out, S.demo
         ? `${names.length} Muster-Bestätigung(en) mit Beispieldaten erstellt (Wasserzeichen „MUSTER“, zählt nicht zum Gratis-Kontingent). Jetzt mit eurem eigenen Kontoauszug ausprobieren!`
         : `${names.length} Bestätigung(en) erstellt.`);
@@ -315,6 +325,32 @@
   $('#genZip').addEventListener('click', () => generate(S.groups));
 
   // ------------------------------------------------------------ Start
+  // ------------------------------------------------------------ Sicherung / Übergabe
+  const BACKUP_KEYS = ['kk.verein', 'kk.addresses', 'kk.sepa'];
+  $('#backupBtn').addEventListener('click', () => {
+    S.verein = readForm(); store.set('kk.verein', S.verein);
+    const data = { app: 'Kassenwart-Kit', version: 1, created: new Date().toISOString() };
+    BACKUP_KEYS.forEach((k) => { data[k] = store.get(k, null); });
+    window.KKUI.offerFiles('#backupResult', [{ name: `Kassenwart-Kit_Sicherung_${todayIso()}.json`,
+      blob: new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }) }], 'Sicherung erstellt.');
+  });
+  $('#restoreFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(KK.decodeBytes(new Uint8Array(await f.arrayBuffer())).text);
+      if (!data || data.app !== 'Kassenwart-Kit') throw new Error('keine Kassenwart-Kit-Sicherung');
+      if (data['kk.verein']) { S.verein = data['kk.verein']; store.set('kk.verein', S.verein); fillForm(); showVereinWarnings(); }
+      if (data['kk.addresses']) { S.addresses = Object.assign({}, S.addresses, data['kk.addresses']); store.set('kk.addresses', S.addresses); }
+      if (data['kk.sepa']) store.set('kk.sepa', data['kk.sepa']);
+      const n = Object.keys(data['kk.addresses'] || {}).length;
+      $('#backupResult').innerHTML = `<p class="ok">Sicherung geladen: Vereinsdaten und ${n} Spenderadresse(n).</p>`;
+      notify('Sicherung geladen.', 'ok');
+    } catch (err) {
+      $('#backupResult').innerHTML = `<p class="err">Datei konnte nicht gelesen werden (${esc(err.message)}).</p>`;
+    }
+    e.target.value = '';
+  });
+
   // ------------------------------------------------------------ Adressliste importieren
   function importAddresses(text) {
     const rows = KK.parseCSV(text);

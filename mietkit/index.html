@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mietvertrag Vorlage für Anhänger, Werkzeug & Hüpfburg – mit Übergabeprotokoll & Kautionsquittung | MietKit</title>
 <meta name="claude:search" content="MietKit: Generator für private und kleine Vermieter von Gegenständen wie Anhänger, Werkzeug oder Hüpfburg; erstellt Mietvertrag, Übergabeprotokoll mit Unterschrift per Finger, Kautionsquittung und Inseratstext im Browser. Gratis Mietpreis-Rechner, Vollversion per Freischaltcode; Formular-Look ähnlich einem Vertragsgenerator.">
-<meta name="description" content="Mietvertrag-Generator für Anhänger, Werkzeug, Hüpfburg, Lastenrad & Co. – mit Übergabeprotokoll, Kautionsquittung, Kautionsabrechnung und Inseratstext. Ausfüllen auf dem Handy, unterschreiben mit dem Finger.">
+<meta name="description" content="Mietvertrag-Generator für Anhänger, Werkzeug, Hüpfburg, Lastenrad & Co. – mit Übergabeprotokoll, Kautionsquittung, Kautionsabrechnung und Inseratstext. Ausfüllen auf dem Handy, unterschreiben mit dem Finger. Gratis: Kurz-Mietvertrag für kleine Vermietungen.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <meta name="robots" content="index,follow">
 <meta property="og:title" content="MietKit – Mietvertrag & Übergabeprotokoll für Anhänger, Werkzeug, Hüpfburg & Co.">
-<meta property="og:description" content="Mietvertrag, Übergabeprotokoll, Kautionsquittung und Kautionsabrechnung auf dem Handy erstellen und mit dem Finger unterschreiben. Gratis: Mietpreis-Rechner und Übergabe-Checklisten.">
+<meta property="og:description" content="Mietvertrag, Übergabeprotokoll, Kautionsquittung und Kautionsabrechnung auf dem Handy erstellen und mit dem Finger unterschreiben. Gratis: Kurz-Mietvertrag, Mietpreis-Rechner und Übergabe-Checklisten.">
 <meta property="og:type" content="website">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Product","name":"MietKit – Mietvertrag-Generator für bewegliche Gegenstände","description":"Mietvertrag in 5 Varianten (PKW-Anhänger, Werkzeug, Hüpfburg/Party, Fahrrad/Lastenrad, Sonstiges), Übergabeprotokoll, Kautionsquittung, Kautionsabrechnung, Inseratstext. Läuft im Browser.","brand":{"@type":"Brand","name":"MietKit"},"offers":{"@type":"Offer","price":"7.90","priceCurrency":"EUR","availability":"https://schema.org/InStock"}}
@@ -24,7 +24,7 @@
     <p class="kicker">Für private & nebenberufliche Vermieter</p>
     <h1>Gegenstände sicher vermieten – Vertrag, Protokoll und Kaution in 5 Minuten fertig.</h1>
     <p class="lead">Du verleihst Anhänger, Werkzeug, eine Hüpfburg oder dein Lastenrad? MietKit erstellt dir auf dem Handy einen passenden Mietvertrag mit Haftungs- und Kautionsregeln, ein Übergabeprotokoll mit Checkliste, Kautionsquittung und -abrechnung sowie einen Inseratstext. Beide unterschreiben direkt auf dem Display.</p>
-    <a class="btn" href="#kaufen">Für 7,90 € freischalten</a> <a class="btn ghost" href="#gratis">Gratis-Checkliste & Preisrechner</a>
+    <a class="btn" href="#kaufen">Für 7,90 € freischalten</a> <a class="btn ghost" href="#kurzvertrag">Gratis-Kurzvertrag erstellen</a>
     <p class="trust small">✓ Keine Anmeldung &nbsp; ✓ Kein Abo &nbsp; ✓ Deine Daten bleiben auf deinem Gerät &nbsp; ✓ Sofort nutzbar nach Zahlung</p>
   </div>
 </header>
@@ -82,6 +82,28 @@
     <button type="button" class="btn ghost" id="g_copy">Checkliste kopieren (z. B. für WhatsApp)</button>
     <p class="small muted" id="g_msg" role="status"></p>
     <textarea id="g_box" readonly hidden aria-label="Checkliste als Text"></textarea>
+  </section>
+
+  <section class="card" id="kurzvertrag">
+    <h2>Gratis: Kurz-Mietvertrag (1 Seite) sofort erstellen</h2>
+    <p class="muted">Für die schnelle, kleine Vermietung unter Bekannten: die wichtigsten Punkte auf einer Seite, kostenlos und ohne Anmeldung. Für Anhänger, Hüpfburg & Co. mit Zusatzklauseln, Protokoll, Unterschrift und Kautionsabrechnung gibt es das <a href="#kaufen">vollständige MietKit</a>.</p>
+    <div class="form2">
+      <label>Vermieter (Name, Anschrift)<input id="k_v" placeholder="Max Muster, Musterstr. 1, Mainz"></label>
+      <label>Mieter (Name, Anschrift)<input id="k_m" placeholder="Erika Beispiel, Beispielweg 2, Wiesbaden"></label>
+      <label>Mietgegenstand<input id="k_g" placeholder="z. B. Bohrhammer Marke/Modell inkl. Koffer"></label>
+      <label>Beginn<input id="k_b" type="datetime-local"></label>
+      <label>Ende<input id="k_e" type="datetime-local"></label>
+      <label>Mietpreis gesamt (€)<input id="k_p" type="number" min="0" inputmode="decimal" value="25"></label>
+      <label>Kaution (€)<input id="k_k" type="number" min="0" inputmode="decimal" value="50"></label>
+    </div>
+    <div class="doc" id="k_doc" style="margin-top:12px"></div>
+    <div class="actions">
+      <a class="btn ghost" id="k_tab" href="#" target="_blank" rel="noopener">In neuem Tab öffnen (drucken / PDF)</a>
+      <button type="button" class="btn ghost" id="k_copy">Text kopieren</button>
+    </div>
+    <p class="small muted" id="k_msg" role="status"></p>
+    <textarea id="k_box" readonly hidden aria-label="Kurz-Mietvertrag als Text"></textarea>
+    <div class="upsell"><b>Im vollständigen MietKit zusätzlich:</b> bis zu 14 statt 5 Regelungen (u. a. Haftungsgrenze, Verspätung, Storno, Pflichten), Zusatzklauseln je Gegenstand, Übergabeprotokoll, Unterschrift per Finger, Kautionsquittung & -abrechnung, Inseratstext. <a class="btn" href="#kaufen">Für 7,90 € freischalten</a></div>
   </section>
   <section class="card" id="rechner">
     <h2>Kostenlos: Was sollte ich pro Tag verlangen?</h2>

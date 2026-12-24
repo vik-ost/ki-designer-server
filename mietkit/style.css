@@ -67,3 +67,5 @@ details.faq { border-bottom:1px solid var(--line); padding:10px 0 } details.faq 
 .stickybuy[hidden] { display:none } .stickybuy .btn { margin:0; padding:9px 14px }
 body { padding-bottom:64px }
 @media print { .stickybuy { display:none !important } }
+#k_box { min-height:140px; margin-top:8px; font-family:ui-monospace,monospace; font-size:.8rem }
+.upsell { background:#e8f1ee; border-radius:8px; padding:12px; margin-top:14px; font-size:.93rem } .upsell .btn { display:block; text-align:center; margin-top:10px }

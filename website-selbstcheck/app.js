@@ -67,7 +67,8 @@
         if (g) html += '<div class="guide"><b>So beheben Sie das: ' + esc(g.t) + '</b><ol>' +
           g.s.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>';
       } else if (f.sev !== 'info') {
-        html += '<p class="locked">🔒 Schritt-für-Schritt-Anleitung zur Behebung: <a href="#kaufen">in Pro</a></p>';
+        var tz = window.WSC_TEASER && window.WSC_TEASER[f.id];
+        html += '<p class="locked">🔒 ' + (tz ? 'Anleitung in Pro: <b>' + esc(tz.t) + '</b> (' + tz.n + ' Schritte). ' : 'Schritt-für-Schritt-Anleitung zur Behebung in Pro. ') + '<a href="#kaufen">Freischalten</a></p>';
       }
       html += '</article>';
     });
@@ -123,6 +124,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     $('btnCheck').addEventListener('click', run);
+    $('btnBm').addEventListener('click', function () { var b = $('bm'); b.focus(); b.select(); try { if (navigator.clipboard) navigator.clipboard.writeText(b.value).catch(function () {}); } catch (e) { /* ignorieren */ } });
     $('btnDemo').addEventListener('click', function () { $('src').value = document.getElementById('demoSrc').value.trim(); run(); });
     $('file').addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return;

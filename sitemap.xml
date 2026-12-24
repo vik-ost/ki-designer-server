@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://vik-ost.github.io/ki-designer-server/</loc></url>
-<url><loc>https://vik-ost.github.io/ki-designer-server/balkonkraftwerk-startpaket/</loc></url>
 <url><loc>https://vik-ost.github.io/ki-designer-server/bq-trainer/</loc></url>
 <url><loc>https://vik-ost.github.io/ki-designer-server/fahrdienst-starterpaket/</loc></url>
 <url><loc>https://vik-ost.github.io/ki-designer-server/kassenwart-kit/</loc></url>
@@ -16,4 +15,8 @@
 <url><loc>https://vik-ost.github.io/ki-designer-server/kassenwart-kit/ratgeber/sparkasse-csv-spendenbescheinigung.html</loc></url>
 <url><loc>https://vik-ost.github.io/ki-designer-server/kassenwart-kit/ratgeber/spendenbescheinigung-vorlage-verein.html</loc></url>
 <url><loc>https://vik-ost.github.io/ki-designer-server/kassenwart-kit/ratgeber/zuwendungsbestaetigung-pflichtangaben.html</loc></url>
+<url><loc>https://vik-ost.github.io/ki-designer-server/sps-trainer/pnp-npn-sensor.html</loc></url>
+<url><loc>https://vik-ost.github.io/ki-designer-server/sps-trainer/flanken-r-trig-f-trig.html</loc></url>
+<url><loc>https://vik-ost.github.io/ki-designer-server/sps-trainer/sps-zyklus.html</loc></url>
+<url><loc>https://vik-ost.github.io/ki-designer-server/kassenwart-kit/ratgeber/kontoumsaetze-csv-exportieren.html</loc></url>
 </urlset>

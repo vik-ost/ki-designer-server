@@ -43,6 +43,7 @@
     <li><b>Barrierefreiheit</b>: fehlende Alt-Texte, unbeschriftete Formulare und Buttons, Sprache, Zoom-Sperre, Überschriften</li>
     <li><b>Fremde CDNs und Dienste</b> (Adobe Fonts, Font Awesome, jQuery-CDN, reCAPTCHA, Maps-API, Calendly …)</li>
     <li><b>Unverschlüsselte http://-Einbindungen</b> und fehlende Links zu Impressum und Datenschutz</li>
+    <li><b>Was wirklich lädt</b>: Mit dem Lesezeichen-Werkzeug messen Sie, welche fremden Dienste Ihre Seite tatsächlich lädt, auch über den Tag Manager</li>
     <li><b>Google-Auffindbarkeit</b>: Seitentitel, Meta-Beschreibung, versehentliches „noindex“, Link-Vorschau</li>
   </ul>
   <p class="privacy">🔒 Alles läuft <b>in Ihrem Browser</b>. Ihr Quelltext wird nicht hochgeladen, gespeichert oder versendet.</p>
@@ -57,6 +58,19 @@
     <li>Hier in das Feld einfügen und „Jetzt prüfen“ klicken.</li>
     <li>Wiederholen Sie das für wichtige Unterseiten (Kontakt, Shop).</li>
     <li><b>Handy:</b> Vor die Adresse <code>view-source:</code> schreiben (Chrome/Android) oder eine gespeicherte .html-Datei wählen.</li></ol>
+  </details>
+  <details class="howto" id="lesezeichen"><summary>NEU: Messen statt raten – das Lesezeichen-Werkzeug (erfasst, was wirklich lädt)</summary>
+    <p>Der Quelltext zeigt nicht, was per JavaScript nachgeladen wird, z. B. über den Google Tag Manager. Dieses Lesezeichen kopiert auf <b>Ihrer eigenen Website</b> den fertigen Seitencode <b>plus die Liste aller tatsächlich geladenen Dateien</b>. Es läuft nur in Ihrem Browser und sendet nichts.</p>
+    <ol>
+      <li>Den Code unten markieren und kopieren.</li>
+      <li>Im Browser ein neues Lesezeichen anlegen (z. B. für diese Seite) und es bearbeiten: Name „Website-Check“, als <b>Adresse/URL</b> den kopierten Code einfügen, speichern.</li>
+      <li>Ihre Website in einem <b>privaten Fenster</b> öffnen, den Cookie-Banner <b>nicht</b> anklicken und das Lesezeichen anklicken.</li>
+      <li>Es erscheint ein Fenster mit dem kopierten Text. Hier einfügen und „Jetzt prüfen“ klicken.</li>
+    </ol>
+    <label for="bm">Lesezeichen-Code</label>
+    <textarea id="bm" rows="3" readonly spellcheck="false">javascript:(function()%7Bvar%20r=%5B%5D;try%7Br=performance.getEntriesByType(&#x27;resource&#x27;).map(function(e)%7Breturn%20e.name;%7D);%7Dcatch(e)%7B%7Dvar%20h=&#x27;%3C!--WSC-RESOURCES%5CnURL:%20&#x27;+location.href+&#x27;%5Cn&#x27;+r.join(&#x27;%5Cn&#x27;)+&#x27;%5CnWSC-END--%3E%5Cn&#x27;+document.documentElement.outerHTML;var%20d=document.createElement(&#x27;div&#x27;);d.setAttribute(&#x27;style&#x27;,&#x27;position:fixed;inset:10px;z-index:2147483647;background:#fff;color:#111;border:3px%20solid%20#13324d;border-radius:8px;padding:12px;font:15px/1.4%20system-ui,sans-serif;display:flex;flex-direction:column;gap:8px&#x27;);var%20p=document.createElement(&#x27;p&#x27;);p.textContent=&#x27;Website-Selbstcheck:%20Quelltext%20+%20&#x27;+r.length+&#x27;%20geladene%20Dateien%20erfasst.&#x27;;var%20t=document.createElement(&#x27;textarea&#x27;);t.value=h;t.setAttribute(&#x27;style&#x27;,&#x27;flex:1;width:100%25;font:12px%20monospace&#x27;);var%20b=document.createElement(&#x27;button&#x27;);b.textContent=&#x27;Schlie%C3%9Fen&#x27;;b.onclick=function()%7Bd.remove();%7D;d.appendChild(p);d.appendChild(t);d.appendChild(b);document.body.appendChild(d);t.focus();t.select();var%20ok=function()%7Bp.textContent+=&#x27;%20In%20die%20Zwischenablage%20kopiert.%20Jetzt%20im%20Website-Selbstcheck%20einf%C3%BCgen.&#x27;;%7D;var%20no=function()%7Bp.textContent+=&#x27;%20Bitte%20jetzt%20kopieren%20(Strg+C%20/%20Teilen%20%E2%86%92%20Kopieren)%20und%20im%20Website-Selbstcheck%20einf%C3%BCgen.&#x27;;%7D;try%7Bnavigator.clipboard.writeText(h).then(ok,function()%7Btry%7Bdocument.execCommand(&#x27;copy&#x27;)?ok():no();%7Dcatch(e)%7Bno();%7D%7D);%7Dcatch(e)%7Bno();%7D%7D)();</textarea>
+    <button type="button" id="btnBm" class="ghost">Code markieren</button>
+    <p class="small">Funktioniert in Chrome, Edge, Firefox und Safari am Computer. Auf dem Handy ist das Anlegen umständlicher (Lesezeichen anlegen, dann die Adresse bearbeiten).</p>
   </details>
   <label for="src">HTML-Quelltext Ihrer Seite</label>
   <textarea id="src" rows="8" spellcheck="false" placeholder="&lt;!DOCTYPE html&gt; … hier einfügen"></textarea>
@@ -80,7 +94,7 @@
     <li>Ins Filterfeld nacheinander eingeben: <code>gstatic</code>, <code>googleapis</code>, <code>googletagmanager</code>, <code>facebook</code>, <code>hotjar</code>, <code>youtube</code>.</li>
     <li>Erscheinen Einträge, lädt Ihre Seite diese Dienste <b>vor jeder Auswahl im Banner</b>. Das ist ein technischer Befund, den Sie mit Ihrem Webdesigner oder dem Anbieter Ihres Consent-Tools klären sollten.</li>
   </ol>
-  <p class="small">In Pro finden Sie zu jedem Befund eine solche Schritt-für-Schritt-Anleitung zur <b>Behebung</b>, insgesamt 27 Stück.</p>
+  <p class="small">In Pro finden Sie zu jedem Befund eine solche Schritt-für-Schritt-Anleitung zur <b>Behebung</b>, insgesamt 29 Stück.</p>
 </section>
 
 <section id="kaufen" class="wrap card">
@@ -89,7 +103,7 @@
     <div>
       <p class="price">12,00 € <small>Endpreis, einmalig, kein Abo</small></p>
       <ul>
-        <li><b>27 Schritt-für-Schritt-Anleitungen</b> zur Behebung, direkt unter jedem Befund, auch für WordPress, Elementor, Cookiebot, Usercentrics, Borlabs, Klaro</li>
+        <li><b>29 Schritt-für-Schritt-Anleitungen</b> zur Behebung, direkt unter jedem Befund, auch für WordPress, Elementor, Cookiebot, Usercentrics, Borlabs, Klaro</li>
         <li>Fertige <b>Code-Muster</b>, z. B. für lokal eingebundene Schriften, gesperrte Tracker oder 2-Klick-Videos</li>
         <li>2-Minuten-<b>Browser-Test</b>, mit dem Sie selbst prüfen, ob Tracker vor der Einwilligung laden</li>
         <li><b>Bericht</b> zum Kopieren oder Drucken, z. B. für Ihre Webagentur</li>
@@ -206,6 +220,7 @@
 </html>
 </textarea>
 <script src="checks.js"></script>
+<script src="teaser.js"></script>
 <script src="pro.enc.js"></script>
 <script src="app.js"></script>
 </body>

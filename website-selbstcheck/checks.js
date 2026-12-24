@@ -166,6 +166,42 @@
     if (!doc.querySelector('meta[property="og:title"]')) add('SEO_OG', 'Auffindbarkeit (SEO)', 'info', 'Keine Vorschau-Angaben für geteilte Links (Open Graph)',
       'Beim Teilen in WhatsApp, Facebook oder LinkedIn werden Titel und Bild dann zufällig gewählt.');
 
+    // Lesezeichen-Messung: tatsächlich geladene Dateien (vom Lesezeichen-Werkzeug mitkopiert)
+    var rm = /<!--WSC-RESOURCES\s*([\s\S]*?)WSC-END-->/.exec(html);
+    if (rm) {
+      var lines = rm[1].split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      var pageUrl = ((lines[0] || '').indexOf('URL: ') === 0) ? lines.shift().slice(5) : '';
+      var host = function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+      var own = host(pageUrl);
+      var base = function (h) { return h.split('.').slice(-2).join('.'); };
+      var third = lines.filter(function (u) { var h = host(u); return h && own && base(h) !== base(own); });
+      var label = function (u) {
+        for (var i = 0; i < TRACKERS.length; i++) if (TRACKERS[i][1].test(u)) return TRACKERS[i][0];
+        if (/fonts\.(googleapis|gstatic)\.com/i.test(u)) return 'Google Fonts';
+        if (/youtube|ytimg/i.test(u)) return 'YouTube';
+        if (/maps\.(googleapis|gstatic)|google\.[a-z.]+\/maps/i.test(u)) return 'Google Maps';
+        if (/recaptcha/i.test(u)) return 'Google reCAPTCHA';
+        for (var j = 0; j < CMPS.length; j++) if (CMPS[j][1].test(u)) return 'Consent-Tool (' + CMPS[j][0] + ')';
+        return host(u);
+      };
+      var staticEv = F.map(function (f) { return f.ev.join(' '); }).join(' ');
+      var grouped = {}, newCritical = false;
+      third.forEach(function (u) {
+        var l = label(u); (grouped[l] = grouped[l] || []).push(u);
+        var critical = /Google|Meta|Hotjar|Clarity|TikTok|LinkedIn|Pinterest|YouTube/.test(l) && !/^Consent/.test(l);
+        if (critical && staticEv.indexOf(host(u)) < 0) newCritical = true;
+      });
+      var keys = Object.keys(grouped).filter(function (k) { return !/^Consent-Tool/.test(k); });
+      add('RES_MEASURED', 'Gemessen (Lesezeichen)', 'info', 'Messung: ' + lines.length + ' geladene Dateien, davon ' + third.length + ' von fremden Servern',
+        'Gemessen auf ' + (own || 'unbekannter Seite') + '. Wenn Sie den Cookie-Banner vor der Messung noch nicht bedient hatten, zeigt das, was VOR einer Einwilligung lädt.',
+        Object.keys(grouped).map(function (k) { return k + ' (' + grouped[k].length + ')'; }));
+      if (keys.length) add('RES_THIRDPARTY', 'Gemessen (Lesezeichen)', newCritical ? 'hoch' : 'mittel',
+        keys.length + ' fremde(r) Dienst(e) tatsächlich geladen' + (newCritical ? ' – davon welche, die im Quelltext nicht sichtbar waren' : ''),
+        'Diese Dienste hat der Browser beim Messen wirklich geladen. Dabei wird die IP-Adresse der Besucher an die Anbieter übertragen. ' +
+        'Dienste, die per JavaScript nachgeladen werden (z. B. über den Google Tag Manager), findet nur diese Messung.',
+        keys.map(function (k) { return k + ': ' + grouped[k][0] + (grouped[k].length > 1 ? ' (+' + (grouped[k].length - 1) + ')' : ''); }));
+    }
+
     var order = { hoch: 0, mittel: 1, niedrig: 2, info: 3 };
     F.sort(function (a, b) { return order[a.sev] - order[b.sev]; });
     var score = Math.max(0, 100 - F.reduce(function (s, f) { return s + WEIGHT[f.sev]; }, 0));

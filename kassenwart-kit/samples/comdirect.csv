@@ -1,0 +1,8 @@
+"Umsätze Girokonto";"Zeitraum: 01.01.2026 - 31.12.2026";
+"Neuer Kontostand";"2.345,67 EUR";
+
+"Buchungstag";"Wertstellung (Valuta)";"Vorgang";"Buchungstext";"Umsatz in EUR";
+"15.01.2026";"15.01.2026";"Übertrag / Überweisung";"Auftraggeber: Erika Mustermann Buchungstext: Spende Jugendarbeit Ref. 1A2B3C";"50,00";
+"03.02.2026";"03.02.2026";"Übertrag / Überweisung";"Auftraggeber: Max Mustermann Buchungstext: Mitgliedsbeitrag 2026 Ref. 4D5E";"60,00";
+"10.04.2026";"10.04.2026";"Lastschrift / Belastung";"Empfänger: Sportartikel Müller Buchungstext: Rechnung 4711 Ref. 7F8G";"-389,90";
+"01.06.2026";"01.06.2026";"Übertrag / Überweisung";"Auftraggeber: Jürgen Weiß Buchungstext: Spende fuer neue Tore Ref. 9H";"1.234,56";

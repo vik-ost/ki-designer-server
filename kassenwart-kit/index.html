@@ -22,7 +22,7 @@
    {"@type":"Offer","name":"Komplett-Pass (12 Monate)","price":"59","priceCurrency":"EUR"}]},
  {"@type":"FAQPage","mainEntity":[
   {"@type":"Question","name":"Werden meine Kontoauszüge hochgeladen?","acceptedAnswer":{"@type":"Answer","text":"Nein. Kassenwart-Kit läuft vollständig im Browser. Die CSV-Datei wird nur auf deinem Gerät verarbeitet."}},
-  {"@type":"Question","name":"Welche Banken werden unterstützt?","acceptedAnswer":{"@type":"Answer","text":"Sparkasse (CSV-CAMT), Volksbank/Raiffeisenbank, DKB, ING und Commerzbank werden automatisch erkannt; andere Banken über einen Spaltenabgleich."}},
+  {"@type":"Question","name":"Welche Banken werden unterstützt?","acceptedAnswer":{"@type":"Answer","text":"Sparkasse (CSV-CAMT), Volksbank/Raiffeisenbank, DKB, ING, Commerzbank, Deutsche Bank/Postbank und comdirect werden erkannt; andere Banken über einen Spaltenabgleich, auch mit getrennten Soll-/Haben-Spalten."}},
   {"@type":"Question","name":"Entsprechen die Bestätigungen dem amtlichen Muster?","acceptedAnswer":{"@type":"Answer","text":"Die Texte folgen den verbindlichen Mustern aus dem BMF-Schreiben vom 07.11.2013 für Geldzuwendungen an Vereine (§ 5 Abs. 1 Nr. 9 KStG), inklusive Sammelbestätigung mit Anlage. Bitte jedes Ergebnis vor dem Versand prüfen."}},
   {"@type":"Question","name":"Was kostet Kassenwart-Kit?","acceptedAnswer":{"@type":"Answer","text":"5 Bestätigungen pro Jahr sind kostenlos. Saison-Pass 39 Euro, Komplett-Pass 59 Euro – jeweils Endpreis, einmalig, 12 Monate gültig, kein Abo."}},
   {"@type":"Question","name":"Brauche ich bei Spenden bis 300 Euro eine Zuwendungsbestätigung?","acceptedAnswer":{"@type":"Answer","text":"Für Spenden bis 300 Euro genügt dem Spender oft der vereinfachte Nachweis (Kontoauszug plus Beleg des Vereins). Viele Spender wünschen trotzdem eine Bestätigung, und für mehrere Spenden im Jahr ist die Sammelbestätigung üblich."}}
@@ -41,7 +41,7 @@
   <section class="hero small-hero">
     <h1>Spendenbescheinigungen für deinen Verein – in Minuten statt an langen Abenden</h1>
     <p class="lead">Kontoauszug als CSV laden, Spender prüfen, fertig: <strong>Zuwendungs- und Sammelbestätigungen nach amtlichem BMF-Muster</strong>
-      als PDF – mit Betrag in Worten, Anlage und laufender Nummer. Für Sparkasse, Volksbank, DKB, ING und Commerzbank.</p>
+      als PDF – mit Betrag in Worten, Anlage und laufender Nummer. Für Sparkasse, Volksbank, DKB, ING, Commerzbank, Deutsche Bank/Postbank und comdirect.</p>
     <ul class="checks">
       <li><strong>Deine Daten bleiben bei dir:</strong> alles läuft im Browser, nichts wird hochgeladen.</li>
       <li><strong>Ohne Anmeldung, ohne Abo:</strong> 5 Bestätigungen pro Jahr gratis.</li>
@@ -96,17 +96,27 @@
     </form>
     <div id="vereinWarn"></div>
     <button id="saveVerein" class="btn">Vereinsdaten speichern</button> <span id="saveMsg" class="muted"></span>
+    <details class="backup"><summary>Daten sichern oder an den Nachfolger übergeben</summary>
+      <p class="small muted">Vereinsdaten, Spenderadressen und Lastschrift-Einstellungen liegen nur in diesem Browser. Mit einer Sicherungsdatei
+        kannst du sie auf einen anderen Rechner oder an deine/n Nachfolger/in übertragen. Die Datei enthält Namen und Anschriften – bitte vertraulich behandeln.</p>
+      <button id="backupBtn" class="btn small">Sicherungsdatei erstellen</button>
+      <label class="link">Sicherung laden<input type="file" id="restoreFile" accept=".json,application/json" hidden></label>
+      <div id="backupResult"></div>
+    </details>
   </section>
 
   <!-- Schritt 2 -->
   <section class="card" id="step2">
     <h2><span class="num">2</span> Kontoauszug (CSV) laden</h2>
-    <p class="muted">Im Online-Banking die Umsätze des Jahres als <strong>CSV</strong> exportieren (Sparkasse: „CSV-CAMT V2“).
+    <p class="muted">Im Online-Banking die Umsätze des Jahres als <strong>CSV</strong> exportieren (<a href="ratgeber/kontoumsaetze-csv-exportieren.html">Anleitung je Bank</a>) (Sparkasse: „CSV-CAMT V2“).
       Erkannt werden Sparkasse, Volksbank/Raiffeisenbank, DKB, ING und Commerzbank – andere Banken über den Spaltenabgleich.</p>
     <div id="drop" class="drop" tabindex="0">CSV-Datei hierher ziehen oder <label class="link">auswählen<input type="file" id="file" accept=".csv,.txt,text/csv" hidden></label></div>
     <p class="muted small">Zum Ausprobieren: <a href="#" data-sample="sparkasse-csv-camt.csv">Sparkasse</a> ·
       <a href="#" data-sample="volksbank.csv">Volksbank</a> · <a href="#" data-sample="dkb.csv">DKB</a> ·
-      <a href="#" data-sample="ing.csv">ING</a> · <a href="#" data-sample="commerzbank.csv">Commerzbank</a> (fiktive Beispieldaten)</p>
+      <a href="#" data-sample="ing.csv">ING</a> · <a href="#" data-sample="commerzbank.csv">Commerzbank</a> ·
+      <a href="#" data-sample="deutschebank.csv">Deutsche Bank/Postbank</a> · <a href="#" data-sample="comdirect.csv">comdirect</a> (fiktive Beispieldaten)</p>
+    <p class="muted small">Bank nicht dabei? Kein Problem: Beim Spaltenabgleich ordnest du Datum, Name, Verwendungszweck und Betrag zu –
+      auch getrennte Soll-/Haben-Spalten werden unterstützt.</p>
     <div id="demoBanner" class="notice demo" hidden><strong>Demo-Modus mit fiktiven Beispieldaten.</strong> Die PDFs erhalten das Wasserzeichen „MUSTER“
       und zählen nicht zum Gratis-Kontingent. Für echte Bestätigungen: eigene Vereinsdaten speichern und euren Kontoauszug laden.</div>
     <div id="detectInfo"></div>
@@ -245,6 +255,7 @@
     <ul>
       <li><a href="ratgeber/spendenbescheinigung-vorlage-verein.html">Spendenbescheinigung für Vereine: Vorlage, Muster und Pflichtangaben 2027</a></li>
       <li><a href="ratgeber/sammelbestaetigung-erstellen.html">Sammelbestätigung über Geldzuwendungen erstellen – Schritt für Schritt</a></li>
+      <li><a href="ratgeber/kontoumsaetze-csv-exportieren.html">Kontoumsätze als CSV exportieren – Anleitung für alle großen Banken</a></li>
       <li><a href="ratgeber/sparkasse-csv-spendenbescheinigung.html">Sparkasse CSV-Export zu Spendenbescheinigungen</a></li>
       <li><a href="ratgeber/zuwendungsbestaetigung-pflichtangaben.html">Zuwendungsbestätigung: Pflichtangaben &amp; typische Fehler</a></li>
       <li><a href="ratgeber/dankschreiben-spender-verein.html">Dankschreiben an Spender: Darf der Dank auf die Bestätigung?</a></li>
