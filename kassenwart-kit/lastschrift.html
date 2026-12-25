@@ -59,6 +59,18 @@
       Format: pain.008.001.08 (ISO 20022, SEPA Core) – das seit 2025/2026 von deutschen Banken erwartete Format.</p>
   </section>
 
+  <section class="card" id="preBox" hidden>
+    <h2><span class="num">4</span> Vorabankündigung an die Mitglieder <span class="badge">kostenlos</span></h2>
+    <p class="muted small">Vor jedem Einzug müssen Mitglieder über Betrag und Termin informiert werden (Vorabankündigung, i. d. R. 14 Tage vorher,
+      sofern nichts Kürzeres vereinbart ist). Hier entstehen alle Schreiben auf einmal: als PDF zum Drucken (eine Seite je Mitglied) und als CSV
+      für Serienbrief oder Serien-E-Mail. Die IBAN wird gekürzt angezeigt.</p>
+    <label>Text (Platzhalter: <code>{name}</code> <code>{betrag}</code> <code>{datum}</code> <code>{zweck}</code> <code>{iban}</code>
+      <code>{mandat}</code> <code>{glaeubigerid}</code> <code>{verein}</code>)
+      <textarea id="preText" rows="11"></textarea></label>
+    <p><button id="preBtn" class="btn primary">Vorabankündigungen erstellen</button> <span id="preWarn" class="small"></span></p>
+    <div id="preResult"></div>
+  </section>
+
   <section class="card" id="license">
     <h2>Komplett-Pass</h2>
     <p class="small">Kostenlos: Lastschrift-Dateien mit bis zu 5 Mitgliedern. <strong>Komplett-Pass 59 € (Endpreis, einmalig, 12 Monate, kein Abo)</strong>:
@@ -71,11 +83,13 @@
     <p id="licMsg" role="status"></p>
   </section>
 </main>
-<footer class="foot wrap small muted"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="agb.html">AGB &amp; Widerruf</a></footer>
+<footer class="foot wrap small muted"><a href="ratgeber/sepa-lastschrift-mitgliedsbeitraege.html">Ratgeber: Lastschrift im Verein</a> · <a href="ratgeber/kassenwart-checkliste-vereinsjahr.html">Checkliste Kassenwart</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="agb.html">AGB &amp; Widerruf</a></footer>
 <script src="js/ui.js"></script>
 <script src="js/config.js"></script>
 <script src="js/samples.js"></script>
 <script src="js/core.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="js/pdf.js"></script>
 <script src="js/sepa.js"></script>
 <script src="js/license.js"></script>
 <script src="js/lastschrift.js"></script>

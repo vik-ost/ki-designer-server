@@ -81,6 +81,7 @@
   </div>
   <p id="checkMsg" class="msg" role="status" aria-live="polite"></p>
   <div id="pages" hidden></div>
+  <noscript><p class="msg err">Bitte JavaScript aktivieren. Das Prüfwerkzeug läuft vollständig in Ihrem Browser.</p></noscript>
   <div id="result" hidden aria-live="polite"></div>
   <div id="general"></div>
 </section>
@@ -134,6 +135,7 @@
     <p>Viele Themes und Baukästen laden Schriften direkt von <code>fonts.googleapis.com</code> und <code>fonts.gstatic.com</code>. Dabei baut der Browser jedes Besuchers eine Verbindung zu Google auf und überträgt seine IP-Adresse. Ein Münchner Landgericht hat dazu 2022 einem Besucher Schadensersatz zugesprochen (LG München I, Az. 3 O 17493/20). Danach folgten viele Abmahnschreiben wegen Google Fonts.</p>
     <p><b>Prüfen:</b> Quelltext öffnen (Strg+U), kopieren, <a href="#pruefen">oben einfügen</a>. Der Check findet <code>&lt;link&gt;</code>-Einbindungen und <code>@import</code>-Regeln. Schriften, die erst ein Plugin per JavaScript nachlädt, zeigt der <a href="#probe">Netzwerktest</a>.</p>
     <p><b>Technische Lösung:</b> Die Schriftdateien selbst hosten (woff2 auf den eigenen Webspace legen und per <code>@font-face</code> einbinden) und die externe Einbindung entfernen.</p>
+    <div class="guide sample"><p class="small"><b>Beispiel aus Pro</b>: So sieht jede der 29 Anleitungen aus. Diese ist komplett gratis.</p><b>So beheben Sie das: Google Fonts lokal einbinden</b><ol><li>Schriftdateien herunterladen: Auf „google-webfonts-helper“ (gwfh.mranftl.com) die Schrift wählen, Stile (z. B. regular, 700) und Format woff2 auswählen und das ZIP laden.</li><li>Die .woff2-Dateien auf Ihren Webspace legen, z. B. in /fonts/.</li><li>Das von der Seite erzeugte CSS (@font-face-Blöcke) in Ihre CSS-Datei kopieren und die Pfade auf /fonts/ anpassen.</li><li>Den alten &lt;link href=&quot;https://fonts.googleapis.com/…&quot;&gt; bzw. @import im Theme entfernen.</li><li>WordPress: Viele Themes haben eine Option „Google Fonts lokal laden“ (z. B. Astra, GeneratePress, Kadence). Alternativ Plugins wie „OMGF“ oder „Local Google Fonts“. Danach den Cache leeren.</li><li>Page-Builder (Elementor, Divi) laden Google Fonts oft zusätzlich. In deren Einstellungen „Google Fonts deaktivieren/lokal laden“ suchen.</li><li>Kontrolle: Seite neu laden → Quelltext erneut hier prüfen. Zusätzlich im Browser F12 → Netzwerk → nach „gstatic“ und „googleapis“ filtern. Es darf nichts erscheinen.</li></ol></div>
   </article>
   <article>
     <h3>Cookie-Banner vorhanden, aber Tracker laden trotzdem?</h3>
@@ -148,6 +150,26 @@
     <h3>Warum Quelltext einfügen statt URL eingeben?</h3>
     <p>So prüft das Werkzeug nur Seiten, deren Quelltext Sie selbst haben. Ihre Daten verlassen den Browser nicht. Außerdem funktioniert es auch mit Seiten, die noch nicht online sind, etwa einem Entwurf vor dem Livegang.</p>
   </article>
+</section>
+
+<section id="checkliste" class="wrap card">
+  <h2>Gratis: Technische Checkliste vor dem Livegang</h2>
+  <p>Für Selbstständige und Webdesigner, die eine Seite übergeben oder neu starten. Einfach abhaken. Gespeichert wird nichts.</p>
+  <ul class="checklist">
+    <li><label><input type="checkbox"> Schriften lokal eingebunden (kein fonts.googleapis.com / gstatic.com)</label></li>
+    <li><label><input type="checkbox"> Analytics, Pixel und Tag Manager laden erst nach Einwilligung (Netzwerktest gemacht)</label></li>
+    <li><label><input type="checkbox"> YouTube, Maps, Instagram: 2-Klick-Lösung oder Content-Blocker</label></li>
+    <li><label><input type="checkbox"> Keine Dateien von fremden CDNs (jQuery, Font Awesome, Bootstrap selbst gehostet)</label></li>
+    <li><label><input type="checkbox"> Alle Einbindungen und Formulare über https://</label></li>
+    <li><label><input type="checkbox"> Links zu Impressum und Datenschutz im Footer jeder Seite</label></li>
+    <li><label><input type="checkbox"> Alle inhaltlichen Bilder haben Alternativtexte, Deko-Bilder alt=""</label></li>
+    <li><label><input type="checkbox"> Jedes Formularfeld hat ein sichtbares Label</label></li>
+    <li><label><input type="checkbox"> Seite ist komplett mit der Tab-Taste bedienbar, der Fokus ist sichtbar</label></li>
+    <li><label><input type="checkbox"> Zoomen auf dem Handy möglich, &lt;html lang="de"&gt; gesetzt</label></li>
+    <li><label><input type="checkbox"> Kein „noindex“ mehr aktiv (WordPress: Einstellungen → Lesen)</label></li>
+    <li><label><input type="checkbox"> Eigener Seitentitel und Meta-Beschreibung für jede Seite</label></li>
+  </ul>
+  <p class="small">Technische Punkte, keine rechtliche Vollständigkeitsprüfung. Die meisten Punkte prüft der <a href="#pruefen">Selbstcheck</a> automatisch.</p>
 </section>
 
 <section id="faq" class="wrap card">

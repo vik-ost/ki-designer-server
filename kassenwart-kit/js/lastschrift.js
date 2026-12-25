@@ -36,7 +36,7 @@
     if (r.errors.length) { $('#loadMsg').innerHTML = `<ul class="warnlist"><li>${esc(r.errors[0])}</li></ul>`; return; }
     members = r.members; sel = {}; members.forEach((m) => { sel[m.id] = true; });
     $('#loadMsg').innerHTML = `<p class="ok">${esc(label)}: ${members.length} Mitglieder geladen.</p>`;
-    $('#listBox').hidden = false; render();
+    $('#listBox').hidden = false; $('#preBox').hidden = false; render();
   }
   $('#file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) load(KK.decodeBytes(new Uint8Array(await f.arrayBuffer())).text, f.name); });
   const drop = $('#drop');
@@ -82,6 +82,59 @@
     $('#genErr').innerHTML = `<p class="ok">Datei erstellt: ${r.count} Lastschriften, ${KK.formatEuro(r.sum)}, fällig am ${KK.formatDateDE(c.date)}.</p>`;
     window.KKUI.offerFiles('#genResult', [{ name: `SEPA-Lastschrift_${c.date}.xml`, blob: new Blob([r.xml], { type: 'application/xml' }) }], 'SEPA-Datei erstellt.');
     $('#xmlOut').value = r.xml; $('#xmlBox').hidden = false;
+  });
+
+  // ------------------------------------------------------------ Vorabankündigung (Pre-Notification)
+  const PRE_DEFAULT = 'Liebe/r {name},\n\nwir ziehen am {datum} den Betrag von {betrag} für „{zweck}“ per SEPA-Lastschrift von deinem Konto {iban} ein.\n\n' +
+    'Gläubiger-Identifikationsnummer: {glaeubigerid}\nMandatsreferenz: {mandat}\n\nBitte sorge zum Fälligkeitstag für ausreichende Deckung. ' +
+    'Bei Fragen melde dich gern bei uns.\n\nViele Grüße\n{verein}';
+  $('#preText').value = store.get('kk.preText', PRE_DEFAULT);
+  const maskIban = (i) => { const s = String(i || '').replace(/\s/g, ''); return s.length > 8 ? s.slice(0, 4) + ' **** **** ' + s.slice(-4) : s; };
+  function preFill(tpl, m, c) {
+    const map = { name: m.name, betrag: KK.formatEuro(m.amount || 0), datum: KK.formatDateDE(c.date), zweck: m.purpose || c.purpose || 'Mitgliedsbeitrag',
+      iban: maskIban(m.iban), mandat: m.mandateId, glaeubigerid: c.ci, verein: c.name };
+    return tpl.replace(/\{(\w+)\}/g, (all, k) => (k in map ? String(map[k] == null ? '' : map[k]) : all));
+  }
+  $('#preBtn').addEventListener('click', async () => {
+    const c = readCred(); const tpl = $('#preText').value; store.set('kk.preText', tpl); store.set('kk.sepa', c);
+    const list = chosen().filter((m) => m.amount > 0);
+    const warn = [];
+    if (!c.name || !c.ci || !c.date) warn.push('Bitte oben Vereinsname, Gläubiger-ID und Fälligkeitsdatum eintragen.');
+    if (!list.length) warn.push('Keine Mitglieder ausgewählt.');
+    $('#preWarn').textContent = warn.join(' '); $('#preWarn').className = warn.length ? 'small err' : 'small';
+    if (warn.length) return;
+    const days = Math.round((new Date(c.date) - new Date(new Date().toISOString().slice(0, 10))) / 864e5);
+    const P = window.PDFLib, S = window.KKPdf.sanitize;
+    const pdf = await P.PDFDocument.create(); pdf.setTitle('Vorabankündigung SEPA-Lastschrift');
+    const reg = await pdf.embedFont(P.StandardFonts.Helvetica), bold = await pdf.embedFont(P.StandardFonts.HelveticaBold);
+    const wrap = (text, size, maxW) => {
+      const lines = [];
+      for (const para of S(text).split('\n')) {
+        let line = '';
+        for (const w of para.split(/\s+/)) { const t = line ? line + ' ' + w : w; if (reg.widthOfTextAtSize(t, size) <= maxW || !line) line = t; else { lines.push(line); line = w; } }
+        lines.push(line);
+      }
+      return lines;
+    };
+    const rows = [['Name', 'Betrag', 'Faelligkeit', 'Mandatsreferenz', 'Glaeubiger-ID', 'Text']];
+    for (const m of list) {
+      const pg = pdf.addPage([595.28, 841.89]); let y = 790;
+      pg.drawText(S(c.name), { x: 56, y, size: 11, font: bold }); y -= 60;
+      pg.drawText(S(m.name), { x: 56, y, size: 11, font: reg }); y -= 14;
+      if (m.town) { pg.drawText(S(m.town), { x: 56, y, size: 11, font: reg }); }
+      y = 640;
+      pg.drawText(S(KK.formatDateDE(new Date().toISOString().slice(0, 10))), { x: 450, y: y + 30, size: 10, font: reg });
+      pg.drawText('Vorabankündigung der SEPA-Lastschrift', { x: 56, y, size: 13, font: bold }); y -= 30;
+      const body = preFill(tpl, m, c);
+      for (const ln of wrap(body, 11, 483)) { pg.drawText(ln, { x: 56, y, size: 11, font: reg }); y -= 15.5; }
+      rows.push([m.name, (m.amount || 0).toFixed(2).replace('.', ','), KK.formatDateDE(c.date), m.mandateId, c.ci, body.replace(/\n/g, ' ')]);
+    }
+    const csv = rows.map((r) => r.map((x) => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    window.KKUI.offerFiles('#preResult', [
+      { name: `Vorabankuendigung_${c.date}.pdf`, blob: new Blob([await pdf.save()], { type: 'application/pdf' }), note: `(${list.length} Seiten zum Drucken)` },
+      { name: `Vorabankuendigung_${c.date}_Serienbrief.csv`, blob: new Blob(['\ufeff' + csv], { type: 'text/csv' }), note: '(für Serienbrief/Serien-E-Mail)' },
+    ], `${list.length} Vorabankündigung(en) erstellt.`);
+    if (days < 14) $('#preWarn').textContent = `Hinweis: Bis zum Einzug sind es nur ${days} Tag(e). Ohne abweichende Vereinbarung (z. B. in der Beitragsordnung) gelten 14 Tage.`;
   });
 
   fill();

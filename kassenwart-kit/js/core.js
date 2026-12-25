@@ -266,7 +266,7 @@
   function nameKey(n) {
     // "MUSTERMANN, MAX" und "Max Mustermann" -> gleicher Schlüssel
     return normalizeHeader(n).length < 3 ? '' :
-      'n:' + String(n).toLowerCase().replace(/[^a-zäöüß ]/g, ' ').split(/\s+/).filter(Boolean)
+      'n:' + String(n).toLowerCase().replace(/[^a-z0-9äöüß ]/g, ' ').split(/\s+/).filter(Boolean)
         .map(normalizeHeader).sort().join('_');
   }
 

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analogwert in der SPS skalieren: Rohwert 0…27648 in Messwert umrechnen</title>
+<meta name="claude:search" content="Erklärseite zum Skalieren von Analogwerten in der SPS mit Formel, Rohwert 27648, NORM_X und SCALE_X, Codebeispiel und Rechner für Rohwerte.">
+<meta name="description" content="Analogwerte in der SPS skalieren: lineare Formel, Siemens-Rohwert 0…27648, NORM_X und SCALE_X in TIA Portal, Beispiel in Structured Text, Begrenzung und Drahtbrucherkennung.">
+<link rel="canonical" href="https://vik-ost.github.io/ki-designer-server/sps-trainer/analogwert-skalieren.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Analogwert skalieren","description":"Analogwerte in der SPS skalieren: lineare Formel, Siemens-Rohwert 0…27648, NORM_X und SCALE_X in TIA Portal, Beispiel in Structured Text, Begrenzung und Drahtbrucherkennung.","inLanguage":"de","author":{"@type":"Person","name":"Viktor Oster"},"mainEntityOfPage":"https://vik-ost.github.io/ki-designer-server/sps-trainer/analogwert-skalieren.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SPS-Trainer interaktiv","item":"https://vik-ost.github.io/ki-designer-server/sps-trainer/"},{"@type":"ListItem","position":2,"name":"Analogwert skalieren","item":"https://vik-ost.github.io/ki-designer-server/sps-trainer/analogwert-skalieren.html"}]}]}</script>
+<meta property="og:type" content="article"><meta property="og:title" content="Analogwert in der SPS skalieren: Rohwert 0…27648 in Messwert umrechnen"><meta property="og:description" content="Analogwerte in der SPS skalieren: lineare Formel, Siemens-Rohwert 0…27648, NORM_X und SCALE_X in TIA Portal, Beispiel in Structured Text, Begrenzung und Drahtbrucherkennung."><meta property="og:url" content="https://vik-ost.github.io/ki-designer-server/sps-trainer/analogwert-skalieren.html"><meta property="og:locale" content="de_DE">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0f0d,#e9f5ee);--mute:light-dark(#4a5550,#9db3a7);--em:#00a86b;--em2:light-dark(#00804f,#3fd69a);--pink:light-dark(#ffd6e0,#4a2430);--card:light-dark(#f3f7f5,#0b2419);--line:light-dark(#cfd9d4,#1f4334);--bad:#d9363e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1}h1{font-size:clamp(30px,6vw,46px);margin:0 0 .4em}h2{font-size:clamp(22px,4vw,30px);margin:1.4em 0 .5em}
+.w{max-width:820px;margin:0 auto;padding:0 18px}a{color:var(--em2)}.m{color:var(--mute)}
+.top{background:var(--em);color:#fff;padding:26px 0}.top a{color:#fff}.top p{font-size:18px}
+nav{font-size:15px;margin-bottom:10px}
+pre{background:var(--card);padding:12px;border-radius:10px;overflow-x:auto;font-size:15px}code{background:var(--card);padding:1px 5px;border-radius:5px}pre code{padding:0;background:none}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}svg{width:100%;height:auto;display:block}
+.box{background:var(--card);border-radius:14px;padding:16px;margin:16px 0}
+.cta{background:var(--pink);color:light-dark(#2a0d15,#ffe8ee);padding:26px 0;margin-top:36px}.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;background:#0b0f0d;color:#fff;font-weight:800;text-decoration:none}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
+input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--em2);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.grid label{display:flex;flex-direction:column;font-size:14px}
+.res{font-size:24px;font-weight:800}.bad{color:var(--bad);font-weight:700}.ok{color:var(--em2);font-weight:700}
+footer{border-top:2px solid var(--line);padding:20px 0;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w"><nav><a href="index.html">SPS-Trainer interaktiv</a> › Analogwert skalieren</nav><h1>Analogwert skalieren</h1><p>Wie aus dem Rohwert der Analogkarte ein Messwert in bar, °C oder Liter wird, mit Formel, Code und kleinem Rechner.</p></div></header>
+<main class="w">
+
+<h2>Die lineare Formel</h2>
+<pre><code>Messwert = UG + (Rohwert − Roh_min) / (Roh_max − Roh_min) × (OG − UG)</code></pre>
+<p>UG und OG sind Anfang und Ende des Messbereichs, zum Beispiel 0 und 10 bar. Bei Siemens-S7-Analogbaugruppen ist der Nennbereich typischerweise <b>0 … 27648</b> (bei unipolaren Bereichen wie 4–20 mA oder 0–10 V). Andere Hersteller verwenden andere Rohwertbereiche, zum Beispiel 0…32767 oder 0…4095. Das Handbuch der Karte ist maßgeblich.</p>
+<h2>Rechner: Rohwert → Messwert</h2>
+<div class="box"><div class="grid">
+ <label>Rohwert<input id="raw" type="number" value="13824"></label>
+ <label>Roh_min<input id="rmin" type="number" value="0"></label>
+ <label>Roh_max<input id="rmax" type="number" value="27648"></label>
+ <label>UG<input id="ug" type="number" step="any" value="0"></label>
+ <label>OG<input id="og" type="number" step="any" value="10"></label>
+ <div>Messwert<br><span class="res" id="val"></span></div>
+</div><p id="hint" class="m"></p></div>
+<h2>In TIA Portal: NORM_X und SCALE_X</h2>
+<p>Siemens bietet dafür zwei Anweisungen: <b>NORM_X</b> normiert einen Wert auf 0,0 … 1,0, <b>SCALE_X</b> bildet einen normierten Wert auf einen Bereich ab.</p>
+<pre><code>rNorm  := NORM_X(MIN := 0, VALUE := iRohwert, MAX := 27648);
+rDruck := SCALE_X(MIN := 0.0, VALUE := rNorm, MAX := 10.0);   (* bar *)</code></pre>
+<h2>Allgemein in Structured Text</h2>
+<pre><code>rDruck := 0.0 + (INT_TO_REAL(iRohwert) - 0.0) / 27648.0 * (10.0 - 0.0);
+IF rDruck &lt; 0.0 THEN rDruck := 0.0; END_IF;      (* Begrenzung nach unten *)
+IF rDruck &gt; 10.0 THEN rDruck := 10.0; END_IF;    (* Begrenzung nach oben *)</code></pre>
+<p>Wichtig ist die Umwandlung in REAL <b>vor</b> der Division. Rechnest du mit INT, verschwinden die Nachkommastellen, und das Ergebnis springt in groben Stufen.</p>
+<h2>Fehler erkennen statt Unsinn anzeigen</h2>
+<ul>
+<li>Ein Rohwert weit unter 0 bzw. ein Strom unter ca. 3,6 mA deutet bei 4–20 mA auf Drahtbruch hin. Siehe <a href="4-20ma-rechner.html">4–20-mA-Rechner</a> mit NE43-Bewertung.</li>
+<li>Viele Karten melden Drahtbruch oder Überlauf über einen Sonderwert oder eine Diagnose. Welcher das ist, steht im Handbuch.</li>
+<li>Begrenzen ist für die Anzeige sinnvoll. Für Sicherheit und Alarme sollte der Fehler aber gemeldet und nicht „wegbegrenzt“ werden.</li>
+</ul>
+</main>
+<section class="cta"><div class="w">
+ <h2 style="margin-top:0">Selbst ausprobieren statt nur lesen</h2>
+ <p>Im <b>SPS-Trainer interaktiv</b> drückst du die Taster selbst und siehst live, was passiert. Gratis ist der TON-Simulator. Die Vollversion enthält TOF/TP, Selbsthaltung mit Drahtbruch, Flanken und Zähler, ein Sicherheitsrelais-Lernmodell, einen 4–20-mA-Rechner und 12 Aufgaben. Sie kostet <b>9,00 € Endpreis</b>, wird sofort per Code freigeschaltet und braucht kein Konto. Beta, bisher nicht fachlich begutachtet.</p>
+ <p><a class="btn" href="index.html#kaufen">Zum SPS-Trainer</a></p>
+</div></section>
+<footer><div class="w">Alle Grundlagen: <a href="grundlagen.html">Übersicht</a> · <a href="ton-tof-tp.html">TON, TOF, TP</a> · <a href="selbsthaltung.html">Selbsthaltung</a> · <a href="4-20ma-rechner.html">4–20-mA-Rechner</a> · <a href="flanken-r-trig-f-trig.html">Flanken</a> · <a href="pnp-npn-sensor.html">PNP oder NPN</a> · <a href="sps-zyklus.html">SPS-Zyklus</a> · <a href="zaehler-ctu-ctd-ctud.html">Zähler CTU, CTD, CTUD</a> · <a href="analogwert-skalieren.html">Analogwert skalieren</a> · <a href="sicherheitsrelais.html">Sicherheitsrelais</a><br>
+Vereinfacht zum Lernen. Maßgeblich sind Herstellerhandbuch, Normen und dein Ausbildungsbetrieb.<br>
+<a href="index.html#impressum">Impressum</a> · <a href="index.html#datenschutz">Datenschutz</a> · <a href="index.html#agb">AGB</a> · Viktor Oster, Römerstraße 59, 55252 Mainz-Kastel (Wiesbaden), oster.viktor@googlemail.com</div></footer>
+<script>
+{
+const $ = id => document.getElementById(id);
+function calc() {
+ const raw = parseFloat($('raw').value), a = parseFloat($('rmin').value), b = parseFloat($('rmax').value), ug = parseFloat($('ug').value), og = parseFloat($('og').value);
+ const v = ug + (raw - a) / (b - a) * (og - ug);
+ $('val').textContent = Number.isFinite(v) ? v.toLocaleString('de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : '–';
+ $('hint').textContent = !Number.isFinite(v) ? 'Bitte gültige Werte eingeben (Roh_min ≠ Roh_max).' : (raw < a || raw > b) ? 'Rohwert liegt außerhalb des Nennbereichs: Über-/Unterlauf oder Fehler prüfen.' : 'Rohwert im Nennbereich.';
+}
+['raw', 'rmin', 'rmax', 'ug', 'og'].forEach(id => $(id).addEventListener('input', calc)); calc();
+}
+</script>
+</body>
+</html>

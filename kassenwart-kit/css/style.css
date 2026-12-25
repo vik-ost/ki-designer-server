@@ -75,3 +75,14 @@ nav.small a{margin:0 2px}
 .addrimport{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}.addrimport summary{cursor:pointer}
 .upsell{background:var(--warn);border:1px solid var(--warnline);border-radius:10px;padding:10px 14px}
 .backup{margin-top:10px;font-size:.92rem}.backup summary{cursor:pointer;color:var(--muted)}
+/* Mobil */
+@media (max-width:700px){
+  .topbar{flex-wrap:wrap;gap:6px}
+  .topbar nav{width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  table.tx{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
+  table.tx td.purpose{white-space:normal;min-width:160px}
+  details.donor summary .right{margin-left:0;width:100%}
+  .card{padding:14px 14px}
+  .wrap{padding:0 12px}
+}
+.results a{overflow-wrap:anywhere;word-break:break-word}
