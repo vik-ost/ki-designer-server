@@ -36,7 +36,8 @@ const items=[
  ["kassenwart-kit","Kassenwart-Kit für Vereine","Spendenbescheinigungen aus dem Bank-CSV, SEPA-Lastschrift für Beiträge, Kassenbericht.","ab 39 €"],
  ["fahrdienst-starterpaket","Ausschreibungs-Starterpaket Fahrdienste","Leitfaden mit Kalkulations-Rechner und Vorlagen für Schülerbeförderung und Fahrdienste.","29 €"],
  ["website-selbstcheck","Website-Selbstcheck","Eigene Website auf externe Fonts, Tracker ohne Einwilligung und Barrierefreiheit prüfen.","Gratis-Check · Pro 12 €"],
- ["sps-trainer","SPS-Trainer interaktiv","Klickbare Simulatoren für Azubis: Zeitglieder, Selbsthaltung, Zähler, 4–20 mA.","9 €"],
+ ["sps-trainer","SPS-Trainer interaktiv","Klickbare Simulatoren für Azubis: Zeitglieder, Selbsthaltung, Zähler, 4–20 mA.","9 €"]
+];
 document.getElementById("grid").innerHTML=items.map(([u,t,d,p])=>`<a class="card" href="${u}/"><h2>${t}</h2><p>${d}</p><span class="price">${p}</span></a>`).join("");
 }
 </script>
