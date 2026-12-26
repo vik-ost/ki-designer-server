@@ -56,7 +56,7 @@
     $('#list').innerHTML = `<table class="tx"><thead><tr><th></th><th>Name</th><th>IBAN</th><th>Mandat</th><th>Seq.</th><th>Betrag</th><th>Prüfung</th></tr></thead><tbody>` +
       members.map((m) => {
         const e = SEPA.checkMember(m, today);
-        return `<tr class="${e.length ? 'bad' : ''}"><td><input type="checkbox" data-m="${m.id}" ${sel[m.id] ? 'checked' : ''}></td>
+        return `<tr class="${e.length ? 'bad' : ''}"><td><input type="checkbox" data-m="${m.id}" ${sel[m.id] ? 'checked' : ''} aria-label="${esc(m.name)} einziehen"></td>
           <td>${esc(m.name)}</td><td class="small">${esc(m.iban)}</td><td class="small">${esc(m.mandateId)}<br>${KK.formatDateDE(m.mandateDate)}</td>
           <td>${esc(m.seqType)}</td><td class="num">${isNaN(m.amount) ? '–' : KK.formatEuro(m.amount)}</td>
           <td class="small">${e.length ? esc(e.join(', ')) : '✓'}</td></tr>`;

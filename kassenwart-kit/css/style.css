@@ -86,3 +86,4 @@ nav.small a{margin:0 2px}
   .wrap{padding:0 12px}
 }
 .results a{overflow-wrap:anywhere;word-break:break-word}
+.donorwrap{display:flex;gap:8px;align-items:flex-start}.donorwrap>details{flex:1;min-width:0}.incl{margin-top:20px}

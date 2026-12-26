@@ -3,6 +3,9 @@
   var STORE_KEY = 'wsc_unlock_v1';
   var guides = null;      // entschlüsselte Pro-Anleitungen
   var lastResult = null;
+  var lastSrc = '';
+  var cmpChoice = 'cookiebot';
+  var FIXABLE = { FONTS_GOOGLE_EXTERNAL: 1, TRACKER_NO_GATE: 1, EMBED_THIRD_PARTY: 1, TLS_INSECURE: 1, SEC_NOOPENER: 1, A11Y_ZOOM: 1, A11Y_LANG: 1, SEO_OG: 1, SEO_META_DESC: 1 };
   var pages = []; // Übersicht aller in dieser Sitzung geprüften Seiten
   var SEV_LABEL = { hoch: 'hoch', mittel: 'mittel', niedrig: 'niedrig', info: 'Info' };
 
@@ -66,9 +69,16 @@
         var g = guides[f.id];
         if (g) html += '<div class="guide"><b>So beheben Sie das: ' + esc(g.t) + '</b><ol>' +
           g.s.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>';
-      } else if (f.sev !== 'info') {
+        var fx = window.WSC_FIX && lastSrc ? window.WSC_FIX(lastSrc, f.id, { cmp: cmpChoice }) : null;
+        if (fx) {
+          html += '<div class="fix"><b>Korrigierter Code für Ihre Seite</b>' +
+            (f.id === 'TRACKER_NO_GATE' ? ' <label class="inl">Consent-Tool: <select class="cmpSel"><option value="cookiebot"' + (cmpChoice === 'cookiebot' ? ' selected' : '') + '>Cookiebot</option><option value="usercentrics"' + (cmpChoice === 'usercentrics' ? ' selected' : '') + '>Usercentrics</option><option value="klaro"' + (cmpChoice === 'klaro' ? ' selected' : '') + '>Klaro</option></select></label>' : '') +
+            '<textarea class="fixcode" readonly rows="' + Math.min(14, fx.split('\n').length + 1) + '" spellcheck="false" aria-label="Korrigierter Code">' + esc(fx) + '</textarea>' +
+            '<button type="button" class="copyFix ghost">Code markieren</button></div>';
+        }
+      } else if (f.sev !== 'info' || FIXABLE[f.id]) {
         var tz = window.WSC_TEASER && window.WSC_TEASER[f.id];
-        html += '<p class="locked">🔒 ' + (tz ? 'Anleitung in Pro: <b>' + esc(tz.t) + '</b> (' + tz.n + ' Schritte). ' : 'Schritt-für-Schritt-Anleitung zur Behebung in Pro. ') + '<a href="#kaufen">Freischalten</a></p>';
+        html += '<p class="locked">🔒 ' + (tz ? 'Anleitung in Pro: <b>' + esc(tz.t) + '</b> (' + tz.n + ' Schritte)' + (FIXABLE[f.id] ? ' + <b>fertig korrigierter Code</b> für Ihre Seite' : '') + '. ' : 'Schritt-für-Schritt-Anleitung zur Behebung in Pro. ') + '<a href="#kaufen">Freischalten</a></p>';
       }
       html += '</article>';
     });
@@ -77,6 +87,13 @@
     out.innerHTML = html;
     out.hidden = false;
     if (pro) {
+      Array.prototype.forEach.call(out.querySelectorAll('.copyFix'), function (b) {
+        b.addEventListener('click', function () { var ta = b.parentNode.querySelector('textarea'); ta.focus(); ta.select();
+          try { if (navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(function () {}); } catch (e) { /* ignorieren */ } });
+      });
+      Array.prototype.forEach.call(out.querySelectorAll('.cmpSel'), function (sel) {
+        sel.addEventListener('change', function () { cmpChoice = sel.value; render(lastResult); });
+      });
       $('btnReport').addEventListener('click', makeReport);
       $('btnPrint').addEventListener('click', function () { try { window.print(); } catch (e) { makeReport(); } });
     }
@@ -99,6 +116,8 @@
       lines.push((i + 1) + '. [' + f.sev.toUpperCase() + '] ' + f.title, '   ' + f.detail);
       f.ev.slice(0, 5).forEach(function (e) { lines.push('   - ' + e); });
       var g = guides && guides[f.id]; if (g) { lines.push('   Lösung: ' + g.t); g.s.forEach(function (s) { lines.push('   • ' + s); }); }
+      var fx = guides && window.WSC_FIX && lastSrc ? window.WSC_FIX(lastSrc, f.id, { cmp: cmpChoice }) : null;
+      if (fx) { lines.push('   Korrigierter Code:'); fx.split('\n').forEach(function (l) { lines.push('     ' + l); }); }
       lines.push('');
     });
     if (pages.length > 1) { lines.push('Übersicht aller geprüften Seiten:'); pages.forEach(function (p) { lines.push('  ' + p.score + '/100  ' + p.name); }); lines.push(''); }
@@ -113,6 +132,7 @@
     if (!src.trim()) { m.textContent = 'Bitte zuerst den Quelltext einfügen oder eine HTML-Datei wählen.'; m.className = 'msg err'; return; }
     if (!/<(html|head|body|div|a|script|link|img)\b/i.test(src)) { m.textContent = 'Das sieht nicht nach HTML-Quelltext aus. Anleitung siehe oben.'; m.className = 'msg err'; return; }
     m.textContent = ''; m.className = 'msg';
+    lastSrc = src;
     var r = window.WebsiteCheck.check(src);
     var t = (/<title[^>]*>([^<]*)<\/title>/i.exec(src) || [])[1];
     r.name = (t && t.trim()) || ('Seite ' + (pages.length + 1));

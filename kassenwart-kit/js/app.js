@@ -159,16 +159,17 @@
       const rows = g.txs.map((t) => {
         const beitragWarn = noBeitrag && S.art[t.id] === 'Mitgliedsbeitrag';
         return `<tr class="${beitragWarn ? 'bad' : ''}">
-          <td><input type="checkbox" data-tx="${t.id}" ${S.sel[t.id] ? 'checked' : ''}></td>
+          <td><input type="checkbox" data-tx="${t.id}" ${S.sel[t.id] ? 'checked' : ''} aria-label="Buchung vom ${KK.formatDateDE(t.date)} über ${KK.formatEuro(t.amount)} bescheinigen"></td>
           <td>${KK.formatDateDE(t.date)}</td><td class="purpose">${esc(t.purpose)}</td>
           <td class="num">${KK.formatEuro(t.amount)}</td>
-          <td><select data-art="${t.id}"><option ${S.art[t.id] === 'Geldzuwendung' ? 'selected' : ''}>Geldzuwendung</option>
+          <td><select data-art="${t.id}" aria-label="Art der Zuwendung vom ${KK.formatDateDE(t.date)}"><option ${S.art[t.id] === 'Geldzuwendung' ? 'selected' : ''}>Geldzuwendung</option>
             <option ${S.art[t.id] === 'Mitgliedsbeitrag' ? 'selected' : ''}>Mitgliedsbeitrag</option></select></td>
           <td><label class="inline small"><input type="checkbox" data-verzicht="${t.id}" ${S.verzicht[t.id] ? 'checked' : ''}> Verzicht</label></td></tr>`;
       }).join('');
       const sum = KK.round2(selectedTxs(g).reduce((s, t) => s + t.amount, 0));
-      return `<details class="donor" ${gi < 3 ? 'open' : ''} data-key="${esc(g.key)}">
-        <summary><input type="checkbox" data-include="${esc(g.key)}" ${d.include ? 'checked' : ''}>
+      return `<div class="donorwrap"><input type="checkbox" class="incl" data-include="${esc(g.key)}" ${d.include ? 'checked' : ''} aria-label="${esc(d.name)} in die Bestätigungen aufnehmen">
+        <details class="donor" ${gi < 3 ? 'open' : ''} data-key="${esc(g.key)}">
+        <summary>
           <strong>${esc(d.name)}</strong> <span class="muted">${g.iban ? esc(g.iban) : ''}</span>
           <span class="right">${selectedTxs(g).length} Buchung(en) · ${KK.formatEuro(sum)} ${d.address ? '' : '<span class="tag">Adresse fehlt</span>'}</span></summary>
         <div class="grid3">
@@ -181,7 +182,7 @@
         </div>
         <table class="tx"><thead><tr><th></th><th>Datum</th><th>Verwendungszweck</th><th>Betrag</th><th>Art</th><th>Aufwandsverzicht</th></tr></thead><tbody>${rows}</tbody></table>
         <p><button class="btn small" data-single="${esc(g.key)}">Nur diese(n) Spender als PDF</button></p>
-      </details>`;
+      </details></div>`;
     }).join('');
     updateSummary();
   }
