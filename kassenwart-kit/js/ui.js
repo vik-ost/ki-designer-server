@@ -33,5 +33,18 @@
       '</ul></div>';
     el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
-  window.KKUI = { store, notify, offerFiles, esc };
+  let storageOk = false;
+  try { const k = '__kk_test'; localStorage.setItem(k, '1'); storageOk = localStorage.getItem(k) === '1'; localStorage.removeItem(k); } catch (e) { storageOk = false; }
+  /** Hinweis, wenn der Browser hier nichts dauerhaft speichern darf (z. B. eingebettete Vorschau, privater Modus). */
+  function storageNotice() {
+    if (storageOk) return;
+    const main = document.querySelector('main'); if (!main || document.getElementById('storageNotice')) return;
+    const d = document.createElement('div');
+    d.id = 'storageNotice'; d.className = 'notice warn'; d.setAttribute('role', 'note');
+    d.innerHTML = '<strong>Hinweis:</strong> In dieser Ansicht darf dein Browser nichts dauerhaft speichern. Eingaben und ein aktivierter Pass gelten nur, ' +
+      'bis du die Seite schließt oder neu lädst. Tipp: Seite direkt im Browser öffnen oder über „Daten sichern“ eine Sicherungsdatei erstellen.';
+    main.insertBefore(d, main.firstChild);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', storageNotice); else storageNotice();
+  window.KKUI = { store, notify, offerFiles, esc, storageOk };
 })();

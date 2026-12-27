@@ -99,6 +99,7 @@
     const c = readCred(); const tpl = $('#preText').value; store.set('kk.preText', tpl); store.set('kk.sepa', c);
     const list = chosen().filter((m) => m.amount > 0);
     const warn = [];
+    if (!Lic.hasKomplett() && list.length > FREE_SEPA) warn.push(`Kostenlos sind Vorabankündigungen für bis zu ${FREE_SEPA} Mitglieder; für ${list.length} bitte den Komplett-Pass aktivieren.`);
     if (!c.name || !c.ci || !c.date) warn.push('Bitte oben Vereinsname, Gläubiger-ID und Fälligkeitsdatum eintragen.');
     if (!list.length) warn.push('Keine Mitglieder ausgewählt.');
     $('#preWarn').textContent = warn.join(' '); $('#preWarn').className = warn.length ? 'small err' : 'small';

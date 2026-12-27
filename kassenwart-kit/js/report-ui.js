@@ -34,6 +34,7 @@
   function refreshGate() {
     const ok = Lic.hasKomplett();
     $('#reportPdf').textContent = ok ? 'Kassenbericht als PDF herunterladen' : 'PDF-Export (Komplett-Pass)';
+    $('#reportCsv').textContent = ok ? 'Als Excel-Tabelle' : 'Excel-Tabelle (Komplett-Pass)';
     $('#reportGate').hidden = ok;
   }
 
@@ -43,7 +44,10 @@
   });
   document.addEventListener('DOMContentLoaded', () => {});
   $('#reportPdf').addEventListener('click', async () => {
-    if (!Lic.hasKomplett()) { $('#license').scrollIntoView({ behavior: 'smooth' }); return; }
+    if (!Lic.hasKomplett()) {
+      window.KKUI.notify('Der PDF-Export des Kassenberichts gehört zum Komplett-Pass – die Vorschau oben bleibt kostenlos.', 'warn');
+      $('#preise').scrollIntoView({ behavior: 'smooth' }); return;
+    }
     const txs = txsInPeriod(), p = window.KKApp.getPeriod();
     const summary = R.summarize(txs, cats, KK.parseAmount($('#opening').value) || 0);
     const bytes = await R.buildPdf(window.PDFLib, { verein: window.KKApp.getVerein(), period: p, summary, txs, cats });
@@ -52,6 +56,10 @@
 
   // Tabellen-Export (Excel/LibreOffice): Übersicht + Buchungsliste mit Kategorie und Bereich – kostenlos
   document.getElementById('reportCsv').addEventListener('click', () => {
+    if (!Lic.hasKomplett()) {
+      window.KKUI.notify('Der Export des Kassenberichts gehört zum Komplett-Pass – die Vorschau oben bleibt kostenlos.', 'warn');
+      $('#preise').scrollIntoView({ behavior: 'smooth' }); return;
+    }
     const txs = txsInPeriod(), p = window.KKApp.getPeriod();
     const s = R.summarize(txs, cats, KK.parseAmount($('#opening').value) || 0);
     const num = (v) => v.toFixed(2).replace('.', ',');

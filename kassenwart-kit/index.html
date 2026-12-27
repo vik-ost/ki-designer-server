@@ -173,9 +173,10 @@
     <label style="max-width:260px">Anfangsbestand Bankkonto zu Beginn des Zeitraums<input id="opening" placeholder="0,00"></label>
     <div id="reportSummary"></div>
     <details><summary>Buchungen und Kategorien anpassen</summary><div id="reportTx"></div></details>
-    <p><button id="reportCsv" class="btn">Als Tabelle für Excel (kostenlos)</button>
+    <p><button id="reportCsv" class="btn">Excel-Tabelle (Komplett-Pass)</button>
       <button id="reportPdf" class="btn primary">PDF-Export (Komplett-Pass)</button>
-      <span id="reportGate" class="small muted">Die Vorschau ist kostenlos; der PDF-Export für Kassenprüfung und Mitgliederversammlung gehört zum Komplett-Pass.</span></p>
+      <span id="reportGate" class="small muted">Die Vorschau ist kostenlos. Export als PDF (mit Unterschriftsfeldern für die Kassenprüfung)
+        und als Excel-Tabelle gehört zum <a href="#preise">Komplett-Pass</a>.</span></p>
     <div id="reportResult"></div>
   </section>
 
@@ -208,10 +209,10 @@
   <section class="card" id="preise">
     <h2>Preise</h2>
     <div class="price">
-      <div class="card"><h3>Kostenlos</h3><p class="big">0 €</p><p>5 Bestätigungen pro Jahr<br>Lastschrift bis 5 Mitglieder<br>Kassenbericht-Vorschau</p></div>
+      <div class="card"><h3>Kostenlos</h3><p class="big">0 €</p><p>5 Bestätigungen pro Jahr<br>Lastschrift + Vorabankündigung<br>bis 5 Mitglieder<br>Kassenbericht als Vorschau<br>Demo unbegrenzt</p></div>
       <div class="card"><h3>Saison-Pass</h3><p class="big">39 €</p><p>Endpreis · einmalig, kein Abo<br>unbegrenzt Spendenbescheinigungen<br>12 Monate ab Freischaltung</p>
         <a class="btn primary" data-buy="saison" href="#">Saison-Pass kaufen</a></div>
-      <div class="card"><h3>Komplett-Pass</h3><p class="big">59 €</p><p>Endpreis · einmalig, kein Abo<br>Spendenbescheinigungen, SEPA-Lastschrift<br>unbegrenzt + Kassenbericht-PDF, 12 Monate</p>
+      <div class="card"><h3>Komplett-Pass</h3><p class="big">59 €</p><p>Endpreis · einmalig, kein Abo<br>Spendenbescheinigungen, SEPA-Lastschrift<br>unbegrenzt inkl. Vorabankündigungen<br>Kassenbericht als PDF + Excel, 12 Monate</p>
         <a class="btn primary" data-buy="komplett" href="#">Komplett-Pass kaufen</a></div>
     </div>
     <label class="inline consent"><input type="checkbox" id="withdrawConsent"> Ich verlange ausdrücklich, dass der Zugang sofort nach
