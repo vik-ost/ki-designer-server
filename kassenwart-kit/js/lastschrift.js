@@ -38,11 +38,15 @@
     $('#loadMsg').innerHTML = `<p class="ok">${esc(label)}: ${members.length} Mitglieder geladen.</p>`;
     $('#listBox').hidden = false; $('#preBox').hidden = false; render();
   }
-  $('#file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) load(KK.decodeBytes(new Uint8Array(await f.arrayBuffer())).text, f.name); });
+  function readFile(u8, name) {
+    try { load(window.KKXlsx.readTable(u8).text, name); }
+    catch (err) { $('#loadMsg').innerHTML = '<ul class="warnlist"><li>Die Datei konnte nicht gelesen werden. Bitte als CSV oder Excel (.xlsx) speichern.</li></ul>'; }
+  }
+  $('#file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) readFile(new Uint8Array(await f.arrayBuffer()), f.name); });
   const drop = $('#drop');
   ['dragover', 'dragenter'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('over')));
-  drop.addEventListener('drop', async (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) load(KK.decodeBytes(new Uint8Array(await f.arrayBuffer())).text, f.name); });
+  drop.addEventListener('drop', async (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) readFile(new Uint8Array(await f.arrayBuffer()), f.name); });
   $('#sample').addEventListener('click', async (e) => {
     e.preventDefault();
     try { load(KK.decodeBytes(window.KK_sampleBytes('mitglieder-vorlage.csv')).text, 'Beispiel'); }

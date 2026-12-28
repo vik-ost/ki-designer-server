@@ -40,7 +40,7 @@
 <main class="wrap">
   <section class="hero small-hero">
     <h1>Spendenbescheinigungen für deinen Verein – in Minuten statt an langen Abenden</h1>
-    <p class="lead">Kontoauszug als CSV laden, Spender prüfen, fertig: <strong>Zuwendungs- und Sammelbestätigungen nach amtlichem BMF-Muster</strong>
+    <p class="lead">Kontoauszug als CSV oder Excel laden, Spender prüfen, fertig: <strong>Zuwendungs- und Sammelbestätigungen nach amtlichem BMF-Muster</strong>
       als PDF – mit Betrag in Worten, Anlage und laufender Nummer. Für Sparkasse, Volksbank, DKB, ING, Commerzbank, Deutsche Bank/Postbank und comdirect.</p>
     <ul class="checks">
       <li><strong>Deine Daten bleiben bei dir:</strong> alles läuft im Browser, nichts wird hochgeladen.</li>
@@ -110,7 +110,7 @@
     <h2><span class="num">2</span> Kontoauszug (CSV) laden</h2>
     <p class="muted">Im Online-Banking die Umsätze des Jahres als <strong>CSV</strong> exportieren (<a href="ratgeber/kontoumsaetze-csv-exportieren.html">Anleitung je Bank</a>) (Sparkasse: „CSV-CAMT V2“).
       Erkannt werden Sparkasse, Volksbank/Raiffeisenbank, DKB, ING und Commerzbank – andere Banken über den Spaltenabgleich.</p>
-    <div id="drop" class="drop" tabindex="0">CSV-Datei hierher ziehen oder <label class="link">auswählen<input type="file" id="file" accept=".csv,.txt,text/csv" hidden></label></div>
+    <div id="drop" class="drop" tabindex="0">CSV- oder Excel-Datei hierher ziehen oder <label class="link">auswählen<input type="file" id="file" accept=".csv,.txt,.xlsx,text/csv" hidden></label></div>
     <p class="muted small">Zum Ausprobieren: <a href="#" data-sample="sparkasse-csv-camt.csv">Sparkasse</a> ·
       <a href="#" data-sample="volksbank.csv">Volksbank</a> · <a href="#" data-sample="dkb.csv">DKB</a> ·
       <a href="#" data-sample="ing.csv">ING</a> · <a href="#" data-sample="commerzbank.csv">Commerzbank</a> ·
@@ -138,10 +138,10 @@
     </div>
     <p class="muted small">Nur Zahlungseingänge werden berücksichtigt. Spender werden über IBAN und Namen zusammengefasst.</p>
     <details class="addrimport"><summary><strong>Adressen auf einmal importieren</strong> (statt einzeln eintippen)</summary>
-      <p class="small muted">CSV oder aus Excel gespeicherte Liste mit den Spalten <code>Name; Straße; PLZ; Ort</code> (optional <code>IBAN</code>,
+      <p class="small muted">Excel-Datei (.xlsx) oder CSV mit den Spalten <code>Name; Straße; PLZ; Ort</code> (optional <code>IBAN</code>,
         oder <code>Vorname</code>/<code>Nachname</code> getrennt). Zugeordnet wird über IBAN, sonst über den Namen – auch bei „Nachname, Vorname“.
         Die Adressen bleiben nur in diesem Browser gespeichert. <a href="#" id="addrSample">Beispiel ansehen</a></p>
-      <label class="link">Adressliste auswählen<input type="file" id="addrFile" accept=".csv,.txt" hidden></label>
+      <label class="link">Adressliste auswählen<input type="file" id="addrFile" accept=".csv,.txt,.xlsx" hidden></label>
       <div id="addrInfo"></div>
     </details>
     <div id="summary" class="summary"></div>
@@ -274,6 +274,7 @@
 <script src="js/ui.js"></script>
 <script src="vendor/pdf-lib.min.js"></script>
 <script src="vendor/fflate.min.js"></script>
+<script src="js/xlsx.js"></script>
 <script src="js/config.js"></script>
 <script src="js/samples.js"></script>
 <script src="js/core.js"></script>

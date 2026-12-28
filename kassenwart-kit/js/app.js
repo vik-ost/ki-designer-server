@@ -67,7 +67,12 @@
     S.sel = {}; S.art = {}; S.verzicht = {}; S.donor = {}; S.txs = []; S.groups = [];
     if (window.KKReportUi && window.KKReportUi.reset) window.KKReportUi.reset();
     $('#demoBanner').hidden = !S.demo;
-    const { text, encoding } = KK.decodeBytes(bytes);
+    let text, encoding;
+    try { ({ text, encoding } = window.KKXlsx.readTable(bytes)); }
+    catch (err) { notify('Die Datei konnte nicht gelesen werden. Bitte als CSV oder Excel (.xlsx) speichern.', 'warn'); return; }
+    if (/^\s*\u00d0\u00cf|^\uFFFD\uFFFD/.test(text.slice(0, 4)) || (bytes[0] === 0xd0 && bytes[1] === 0xcf)) {
+      notify('Alte Excel-Dateien (.xls) werden nicht unterstützt – bitte in Excel „Speichern unter“ → .xlsx oder CSV wählen.', 'warn'); return;
+    }
     S.rows = KK.parseCSV(text);
     S.det = KK.detectBank(S.rows);
     const bank = S.det.bank ? S.det.bank.name : 'unbekannte Bank';
@@ -395,7 +400,10 @@
   }
   $('#addrFile').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
-    showImport(importAddresses(KK.decodeBytes(new Uint8Array(await f.arrayBuffer())).text));
+    let text;
+    try { text = window.KKXlsx.readTable(new Uint8Array(await f.arrayBuffer())).text; }
+    catch (err) { showImport({ error: 'Die Datei konnte nicht gelesen werden (CSV oder .xlsx verwenden).' }); e.target.value = ''; return; }
+    showImport(importAddresses(text));
     e.target.value = '';
   });
   $('#addrSample').addEventListener('click', (e) => {

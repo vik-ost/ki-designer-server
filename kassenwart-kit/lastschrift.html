@@ -39,9 +39,9 @@
   <section class="card">
     <h2><span class="num">2</span> Mitgliederliste laden</h2>
     <p class="muted small">CSV mit den Spalten <code>Name; IBAN; BIC; Mandatsreferenz; Mandatsdatum; Betrag; Verwendungszweck; Ort; Sequenz</code>
-      (BIC, Zweck, Ort und Sequenz optional; Sequenz Standard = RCUR). Aus Excel: „Speichern unter → CSV (Trennzeichen-getrennt)“.
+      (BIC, Zweck, Ort und Sequenz optional; Sequenz Standard = RCUR). Excel-Dateien (.xlsx) können direkt geladen werden.
       <a href="samples/mitglieder-vorlage.csv" target="_blank" rel="noopener">Vorlage öffnen</a></p>
-    <div id="drop" class="drop" tabindex="0">CSV hierher ziehen oder <label class="link">auswählen<input type="file" id="file" accept=".csv,.txt" hidden></label>
+    <div id="drop" class="drop" tabindex="0">CSV- oder Excel-Datei hierher ziehen oder <label class="link">auswählen<input type="file" id="file" accept=".csv,.txt,.xlsx" hidden></label>
       · <a href="#" id="sample">Beispiel laden</a></div>
     <div id="loadMsg"></div>
   </section>
@@ -89,6 +89,8 @@
 <script src="js/samples.js"></script>
 <script src="js/core.js"></script>
 <script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fflate.min.js"></script>
+<script src="js/xlsx.js"></script>
 <script src="js/pdf.js"></script>
 <script src="js/sepa.js"></script>
 <script src="js/license.js"></script>
